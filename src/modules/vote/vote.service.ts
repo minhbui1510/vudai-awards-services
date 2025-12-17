@@ -1,7 +1,7 @@
 import {
-  BadRequestException,
-  Injectable,
-  NotFoundException
+    BadRequestException,
+    Injectable, InternalServerErrorException,
+    NotFoundException
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {DataSource, Repository} from 'typeorm';
@@ -64,7 +64,8 @@ export class VoteService {
     await queryRunner.rollbackTransaction();
 
     // Ném lỗi ra để Controller bắt được và báo về FE (400/500)
-    throw e;
+    throw new InternalServerErrorException(e);
+
   } finally {
     // Luôn phải giải phóng kết nối
     await queryRunner.release();
