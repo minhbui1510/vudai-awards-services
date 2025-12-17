@@ -7,7 +7,7 @@ async function bootstrap() {
 
   // 👉 CORS cho Vite (5173)
   app.enableCors({
-    origin: ['*'],
+    origin: true,
     credentials: true,
   });
 

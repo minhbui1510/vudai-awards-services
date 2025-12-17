@@ -94,6 +94,7 @@ export class VoteService {
       .addGroupBy('user.name')
       .addGroupBy('user.avatarUrl')
       .orderBy('"totalVotes"', 'DESC')
+        .limit(3)
       .getRawMany();
   }
 }
