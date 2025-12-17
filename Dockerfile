@@ -36,8 +36,8 @@ COPY --from=build /app/dist ./dist
 # Dùng user node
 USER node
 
-# Mở port 3000
-EXPOSE 3000
+# Mở port 3002
+EXPOSE 3002
 
 # Chạy lệnh start:prod (đã định nghĩa trong package.json)
 CMD ["yarn", "start:prod"]

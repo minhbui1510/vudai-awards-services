@@ -3,35 +3,26 @@ version: '3.8'
 services:
   # --- Service App (NestJS) ---
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: production  # <--- THÊM DÒNG NÀY (Để chọn đúng stage 'production' trong Dockerfile)
-    restart: always
+    image: duynguyen1311/vu-dai-backend:latest
+    container_name: vu-dai-backend
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3002:3002"
     env_file:
       - .env
     environment:
-      # QUAN TRỌNG: Ghi đè biến host để trỏ sang service db
-      DB_HOST: db
-    depends_on:
-      - db
-
-  # --- Service Database (Postgres) ---
-  db:
-    image: postgres:15
-    restart: always
-    env_file:
-      - .env
-    environment:
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_DATABASE}
-    ports:
-      - "${DB_PORT}:5432"
+      NODE_PATH: /usr/src/app
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # Named volume for logs (persists across container recreations)
+      - vu-dai-backend-logs:/usr/src/app/logs
+    # Optional: Add health check
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 volumes:
-  postgres_data:
+  vu-dai-backend-logs:
+    driver: local
