@@ -1,14 +1,35 @@
 version: '3.8'
+
 services:
+  # --- Service App (NestJS) ---
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production  # <--- THÊM DÒNG NÀY (Để chọn đúng stage 'production' trong Dockerfile)
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      # QUAN TRỌNG: Ghi đè biến host để trỏ sang service db
+      DB_HOST: db
+    depends_on:
+      - db
+
+  # --- Service Database (Postgres) ---
   db:
     image: postgres:15
     restart: always
+    env_file:
+      - .env
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: 123456
-      POSTGRES_DB: vd-award
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE}
     ports:
-      - "5432:5432"
+      - "${DB_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
