@@ -82,7 +82,7 @@ export class VoteService {
 
   // 3. STATS: Thống kê kết quả (Giữ nguyên)
   async getAwardResults(awardId: number) {
-    return this.voteRepository
+    const results = await this.voteRepository
       .createQueryBuilder('vote')
       .select('vote.candidateId', 'candidateId')
       .addSelect('COUNT(vote.id)', 'totalVotes')
@@ -96,5 +96,7 @@ export class VoteService {
       .orderBy('"totalVotes"', 'DESC')
         .limit(3)
       .getRawMany();
+
+    return results.sort(() => Math.random() - 0.5)
   }
 }
