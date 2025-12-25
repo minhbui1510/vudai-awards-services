@@ -6,7 +6,6 @@ stages:
 variables:
   DOCKER_IMAGE: $IMAGE_NAME:latest
 
-# Sử dụng đúng tên Runner trong config.toml của bạn
 default:
   tags:
     - ans-backend-runner
@@ -26,7 +25,6 @@ build_image:
   services:
     - docker:dind
   before_script:
-    # Đăng nhập vào Docker Hub bằng biến bạn đã cài trong Settings
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
     - docker build -t $DOCKER_IMAGE .
@@ -37,7 +35,7 @@ build_image:
 deploy_prod:
   stage: deploy
   script:
-    # Di chuyển vào đúng thư mục chứa dự án trên server
+    # Phải dùng PATH_PROD cho môi trường production
     - cd $DEPLOY_PATH_DEV
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - docker compose pull
