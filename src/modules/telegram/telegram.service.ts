@@ -36,7 +36,10 @@ export class TelegramService {
 
     // Khi user bấm nút option
     this.bot.action(/REPORT_TODAY|SYSTEM_STATUS/, async (ctx) => {
-      const action = ctx.callbackQuery['data'];
+      if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) {
+        return;
+      }
+      const action = ctx.callbackQuery.data;
 
       this.logger.log(`User selected action: ${action}`);
 
