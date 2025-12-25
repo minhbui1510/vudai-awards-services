@@ -4,10 +4,13 @@ stages:
   - deploy
 
 variables:
-  # Sử dụng IMAGE_NAME từ Settings
   DOCKER_IMAGE: $IMAGE_NAME:latest
 
-# 1. Stage Test
+# Sử dụng đúng tên Runner trong config.toml của bạn
+default:
+  tags:
+    - ans
+
 run_tests:
   stage: test
   image: node:22-alpine
@@ -17,13 +20,13 @@ run_tests:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
-# 2. Stage Build (Vẫn dùng Docker-in-Docker để build image)
 build_image:
   stage: build
   image: docker:latest
   services:
     - docker:dind
   before_script:
+    # Đăng nhập vào Docker Hub bằng biến bạn đã cài trong Settings
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
     - docker build -t $DOCKER_IMAGE .
@@ -31,21 +34,14 @@ build_image:
   only:
     - main
 
-# 3. Stage Deploy (Chạy trực tiếp trên Server bằng Shell Runner)
 deploy_prod:
   stage: deploy
-  # QUAN TRỌNG: Bạn phải đổi tags này cho đúng với tên Runner bạn đã cài trên Server
-  tags:
-    - ans-backend-runner
   script:
-    # Di chuyển vào thư mục dự án đã cài sẵn trên server
+    # Di chuyển vào đúng thư mục chứa dự án trên server
     - cd $DEPLOY_PATH_DEV
-    # Đăng nhập Docker ngay trên server để có quyền pull image
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    # Kéo bản mới nhất và khởi động lại container
     - docker compose pull
     - docker compose up -d
-    # Dọn dẹp các image cũ để tránh đầy ổ cứng server
     - docker image prune -f
   only:
     - main
