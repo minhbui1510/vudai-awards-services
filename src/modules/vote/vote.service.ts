@@ -8,6 +8,7 @@ import {DataSource, Repository} from 'typeorm';
 import { CreateVoteDto } from './dto/create-vote.dto';
 import {Vote} from "../../entities/vote.entity";
 import {Award} from "../../entities/award.entity";
+import {AwardResultDto} from "./dto/vote-response.dto";
 
 @Injectable()
 export class VoteService {
@@ -81,7 +82,7 @@ export class VoteService {
   }
 
   // 3. STATS: Thống kê kết quả (Giữ nguyên)
-  async getAwardResults(awardId: number) {
+async getAwardResults(awardId: number): Promise<AwardResultDto[]>{
     const results = await this.voteRepository
       .createQueryBuilder('vote')
       .select('vote.candidateId', 'candidateId')

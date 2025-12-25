@@ -11,16 +11,16 @@ async function bootstrap() {
     credentials: true,
   });
 
-  const config = new DocumentBuilder()
-    .setTitle('Cats example')
-    .setDescription('The cats API description')
+const config = new DocumentBuilder()
+    .setTitle('Vũ Đại Awards API')
+    .setDescription('Tài liệu API cho dịch vụ trao giải Vũ Đại')
     .setVersion('1.0')
-    .addTag('cats')
     .build();
-
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
   await app.listen(process.env.PORT ?? 3002);
 }
-bootstrap();
+bootstrap().catch((err) => {
+  console.error('Error starting server:', err);
+});
