@@ -12,10 +12,9 @@ default:
 
 run_tests:
   stage: test
-  image: node:22-alpine
+  # Chạy lệnh thông qua docker run thay vì chạy trực tiếp trên shell
   script:
-    - yarn install --frozen-lockfile
-    - yarn lint
+    - docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "yarn install --frozen-lockfile && yarn lint"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
