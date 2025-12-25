@@ -58,4 +58,3 @@ deploy_prod:
     - main
   environment:
     name: production
-  when: manual
