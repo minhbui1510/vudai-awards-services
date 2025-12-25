@@ -12,8 +12,9 @@ default:
 
 run_tests:
   stage: test
-  # Chạy lệnh thông qua docker run thay vì chạy trực tiếp trên shell
   script:
+    # Thêm sudo rm để dọn dẹp tàn dư từ lần build trước
+    - sudo rm -rf node_modules
     - docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "yarn install --frozen-lockfile && yarn lint"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
