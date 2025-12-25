@@ -9,7 +9,7 @@ variables:
 # Sử dụng đúng tên Runner trong config.toml của bạn
 default:
   tags:
-    - ans
+    - ans-backend-runner
 
 run_tests:
   stage: test
