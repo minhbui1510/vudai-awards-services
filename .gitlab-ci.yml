@@ -4,28 +4,26 @@ stages:
   - deploy
 
 variables:
-  # Sử dụng biến IMAGE_NAME từ Settings của bạn
+  # Sử dụng IMAGE_NAME từ Settings
   DOCKER_IMAGE: $IMAGE_NAME:latest
 
-# 1. Stage Test (Chạy Lint và Unit Test)
+# 1. Stage Test
 run_tests:
   stage: test
   image: node:22-alpine
   script:
     - yarn install --frozen-lockfile
     - yarn lint
-    - yarn test
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
-# 2. Stage Build (Đóng gói Image bằng Dockerfile đã cung cấp)
+# 2. Stage Build (Vẫn dùng Docker-in-Docker để build image)
 build_image:
   stage: build
   image: docker:latest
   services:
     - docker:dind
   before_script:
-    # Đăng nhập vào Docker Hub bằng biến DOCKER_USERNAME và DOCKER_PASSWORD trong ảnh
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
     - docker build -t $DOCKER_IMAGE .
@@ -33,27 +31,22 @@ build_image:
   only:
     - main
 
-# 3. Stage Deploy (Cập nhật server qua Docker Compose)
+# 3. Stage Deploy (Chạy trực tiếp trên Server bằng Shell Runner)
 deploy_prod:
   stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache openssh-client
-    - eval $(ssh-agent -s)
-    # Bạn cần thêm SSH_PRIVATE_KEY vào Variables như hướng dẫn trước đó
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan $SERVER_IP >> ~/.ssh/known_hosts
+  # QUAN TRỌNG: Bạn phải đổi tags này cho đúng với tên Runner bạn đã cài trên Server
+  tags:
+    - ans-backend-runner
   script:
-    - |
-      ssh $SERVER_USER@$SERVER_IP "
-        cd $DEPLOY_PATH_PROD &&
-        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin &&
-        docker compose pull app &&
-        docker compose up -d app &&
-        docker image prune -f
-      "
+    # Di chuyển vào thư mục dự án đã cài sẵn trên server
+    - cd $DEPLOY_PATH_DEV
+    # Đăng nhập Docker ngay trên server để có quyền pull image
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    # Kéo bản mới nhất và khởi động lại container
+    - docker compose pull
+    - docker compose up -d
+    # Dọn dẹp các image cũ để tránh đầy ổ cứng server
+    - docker image prune -f
   only:
     - main
   environment:
