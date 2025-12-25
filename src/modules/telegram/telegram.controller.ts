@@ -24,4 +24,13 @@ export class TelegramController {
       dto.options,
     );
   }
+  @Post('send-with-options-v2')
+  @ApiOperation({ summary: 'Gửi tin nhắn Telegram kèm lựa chọn' })
+  sendWithOptionsV2(@Body() dto: SendTelegramWithOptionsDto) {
+    return this.telegramService.sendMessageWithOptions(
+      dto.chatId,
+      dto.message,
+      dto.options,
+    );
+  }
 }
