@@ -5,6 +5,7 @@ stages:
 
 variables:
   DOCKER_IMAGE: $IMAGE_NAME:latest
+  GIT_CLEAN_FLAGS: -ffdx
 
 default:
   tags:
@@ -12,9 +13,10 @@ default:
 
 run_tests:
   stage: test
-  script:
-    # Thêm sudo rm để dọn dẹp tàn dư từ lần build trước
+  before_script:
+    # Lệnh này sẽ thành công nhờ cấu hình sudoers bạn vừa làm
     - sudo rm -rf node_modules
+  script:
     - docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "yarn install --frozen-lockfile && yarn lint"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
