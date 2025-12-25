@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateAwardDto } from './dto/create-award.dto';
 import { UpdateAwardDto } from './dto/update-award.dto';
-import {Award} from "../../entities/award.entity";
+import { Award } from '../../entities/award.entity';
 
 @Injectable()
 export class AwardsService {

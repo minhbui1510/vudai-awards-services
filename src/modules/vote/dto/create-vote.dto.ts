@@ -15,7 +15,7 @@ export class CreateVoteDto {
   @ApiProperty({
     description: 'Danh sách ID các ứng viên được chọn',
     example: [20, 21, 22],
-    type: [Number]
+    type: [Number],
   })
   @IsArray()
   @ArrayMinSize(1) // Bầu ít nhất 1 người (nếu cho phép gửi rỗng để hủy hết thì bỏ dòng này)

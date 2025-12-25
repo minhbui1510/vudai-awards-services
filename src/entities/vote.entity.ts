@@ -1,10 +1,22 @@
-import { Entity, PrimaryGeneratedColumn, CreateDateColumn, ManyToOne, JoinColumn, Unique, Column } from 'typeorm'; // Bỏ import Check
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Unique,
+  Column,
+} from 'typeorm'; // Bỏ import Check
 import { User } from './user.entity';
 import { Award } from './award.entity';
 
 @Entity('votes')
 // Vẫn giữ Unique để 1 người không spam click bầu nhiều lần cho 1 ứng viên
-@Unique('unique_vote_per_candidate_in_award', ['awardId', 'voterId', 'candidateId'])
+@Unique('unique_vote_per_candidate_in_award', [
+  'awardId',
+  'voterId',
+  'candidateId',
+])
 export class Vote {
   @PrimaryGeneratedColumn()
   id: number;

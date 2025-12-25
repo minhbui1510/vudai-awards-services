@@ -11,7 +11,7 @@ async function bootstrap() {
     credentials: true,
   });
 
-const config = new DocumentBuilder()
+  const config = new DocumentBuilder()
     .setTitle('Vũ Đại Awards API')
     .setDescription('Tài liệu API cho dịch vụ trao giải Vũ Đại')
     .setVersion('1.0')

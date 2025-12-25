@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Expose } from "class-transformer";
+import { Expose } from 'class-transformer';
 
 export class AwardResultDto {
   @ApiProperty({ example: 1, description: 'ID của ứng viên' })

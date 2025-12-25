@@ -5,14 +5,14 @@ import {
   Body,
   Param,
   ParseIntPipe,
-  Query // <-- Đảm bảo đã có cái này
+  Query, // <-- Đảm bảo đã có cái này
 } from '@nestjs/common';
 // 👇 Thêm ApiQuery vào dòng này
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { VoteService } from './vote.service';
 import { CreateVoteDto } from './dto/create-vote.dto';
-import { Vote } from "../../entities/vote.entity";
-import {AwardResultDto} from "./dto/vote-response.dto";
+import { Vote } from '../../entities/vote.entity';
+import { AwardResultDto } from './dto/vote-response.dto';
 
 @ApiTags('Votes')
 @Controller('votes')
@@ -32,8 +32,18 @@ export class VoteController {
   // --- 2. GET MY VOTES (Đoạn thiếu đây) ---
   @Get('my-votes')
   @ApiOperation({ summary: 'Xem danh sách mình đã bầu trong giải này' })
-  @ApiQuery({ name: 'awardId', required: true, example: 1, description: 'ID giải thưởng' })
-  @ApiQuery({ name: 'voterId', required: true, example: 10, description: 'ID người bầu (User đang login)' })
+  @ApiQuery({
+    name: 'awardId',
+    required: true,
+    example: 1,
+    description: 'ID giải thưởng',
+  })
+  @ApiQuery({
+    name: 'voterId',
+    required: true,
+    example: 10,
+    description: 'ID người bầu (User đang login)',
+  })
   getMyVotes(
     @Query('awardId', ParseIntPipe) awardId: number,
     @Query('voterId', ParseIntPipe) voterId: number,
@@ -45,10 +55,10 @@ export class VoteController {
   @Get('results/:awardId')
   @ApiOperation({ summary: 'Xem bảng xếp hạng kết quả của giải thưởng' })
   @ApiResponse({
-  status: 200,
-  description: 'Danh sách kết quả bầu chọn',
-  type: [AwardResultDto] // Khai báo kiểu mảng trong Swagger
-})
+    status: 200,
+    description: 'Danh sách kết quả bầu chọn',
+    type: [AwardResultDto], // Khai báo kiểu mảng trong Swagger
+  })
   getResults(@Param('awardId', ParseIntPipe) awardId: number) {
     return this.voteService.getAwardResults(awardId);
   }

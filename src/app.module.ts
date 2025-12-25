@@ -8,7 +8,13 @@ import { AwardsModule } from './modules/awards/awards.module';
 import { VoteModule } from './modules/vote/vote.module';
 
 @Module({
-  imports: [TelegramModule, DatabaseModule, UserModule, AwardsModule, VoteModule],
+  imports: [
+    TelegramModule,
+    DatabaseModule,
+    UserModule,
+    AwardsModule,
+    VoteModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

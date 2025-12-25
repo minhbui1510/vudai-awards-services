@@ -6,9 +6,7 @@ import { Telegraf, Context, Markup } from 'telegraf';
 export class TelegramService {
   private readonly logger = new Logger(TelegramService.name);
 
-  constructor(
-    @InjectBot() private readonly bot: Telegraf<Context>,
-  ) {
+  constructor(@InjectBot() private readonly bot: Telegraf<Context>) {
     this.registerHandlers();
   }
 
@@ -74,9 +72,7 @@ export class TelegramService {
       chatId,
       text,
       Markup.inlineKeyboard(
-        options.map((o) =>
-          Markup.button.callback(o.label, o.value),
-        ),
+        options.map((o) => Markup.button.callback(o.label, o.value)),
       ),
     );
   }

@@ -6,13 +6,19 @@ import {
   Patch,
   Param,
   Delete,
-  ParseIntPipe
+  ParseIntPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiBody,
+} from '@nestjs/swagger';
 import { AwardsService } from './awards.service';
 import { CreateAwardDto } from './dto/create-award.dto';
 import { UpdateAwardDto } from './dto/update-award.dto';
-import {Award} from "../../entities/award.entity";
+import { Award } from '../../entities/award.entity';
 
 @ApiTags('Awards') // Gom nhóm API
 @Controller('awards')
@@ -32,7 +38,11 @@ export class AwardsController {
   // --- 2. GET ALL ---
   @Get()
   @ApiOperation({ summary: 'Lấy danh sách giải thưởng' })
-  @ApiResponse({ status: 200, description: 'Danh sách giải thưởng.', type: [Award] })
+  @ApiResponse({
+    status: 200,
+    description: 'Danh sách giải thưởng.',
+    type: [Award],
+  })
   findAll() {
     return this.awardsService.findAll();
   }
@@ -41,7 +51,11 @@ export class AwardsController {
   @Get(':id')
   @ApiOperation({ summary: 'Lấy chi tiết giải thưởng' })
   @ApiParam({ name: 'id', description: 'ID giải thưởng', example: 1 })
-  @ApiResponse({ status: 200, description: 'Tìm thấy giải thưởng.', type: Award })
+  @ApiResponse({
+    status: 200,
+    description: 'Tìm thấy giải thưởng.',
+    type: Award,
+  })
   @ApiResponse({ status: 404, description: 'Không tìm thấy giải thưởng.' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.awardsService.findOne(id);
@@ -51,11 +65,15 @@ export class AwardsController {
   @Patch(':id')
   @ApiOperation({ summary: 'Cập nhật giải thưởng' })
   @ApiParam({ name: 'id', description: 'ID giải thưởng', example: 1 })
-  @ApiResponse({ status: 200, description: 'Cập nhật thành công.', type: Award })
+  @ApiResponse({
+    status: 200,
+    description: 'Cập nhật thành công.',
+    type: Award,
+  })
   @ApiResponse({ status: 404, description: 'Không tìm thấy giải thưởng.' })
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateAwardDto: UpdateAwardDto
+    @Body() updateAwardDto: UpdateAwardDto,
   ) {
     return this.awardsService.update(id, updateAwardDto);
   }
