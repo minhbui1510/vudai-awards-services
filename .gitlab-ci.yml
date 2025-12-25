@@ -13,11 +13,9 @@ default:
 
 run_tests:
   stage: test
-  before_script:
-    # Lệnh này sẽ thành công nhờ cấu hình sudoers bạn vừa làm
-    - sudo rm -rf node_modules
   script:
-    - docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "yarn install --frozen-lockfile && yarn lint"
+    # Thêm --user $(id -u):$(id -g) để đồng bộ quyền sở hữu file
+    - docker run --rm --user $(id -u):$(id -g) -v "$(pwd):/app" -w /app node:22-alpine sh -c "yarn install --frozen-lockfile && yarn lint"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
