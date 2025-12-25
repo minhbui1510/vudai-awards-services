@@ -98,6 +98,6 @@ async getAwardResults(awardId: number): Promise<AwardResultDto[]>{
         .limit(3)
       .getRawMany();
 
-    return results.sort(() => Math.random() - 0.5)
+    return results.sort(() => Math.random() - 0.5) as AwardResultDto[];
   }
 }
