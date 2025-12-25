@@ -17,8 +17,6 @@ COPY package.json yarn.lock ./
 COPY --from=deps /app/node_modules ./node_modules
 # Copy toàn bộ source code
 COPY . .
-ARG VITE_API_BASE_URL
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 # Chạy lệnh build của NestJS (tạo ra thư mục dist)
 RUN yarn build
 

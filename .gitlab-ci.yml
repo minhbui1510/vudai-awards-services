@@ -15,8 +15,6 @@ run_tests:
   stage: test
   script:
     # Thêm --user $(id -u):$(id -g) để đồng bộ quyền sở hữu file
-    - docker build --build-arg VITE_API_BASE_URL="http://voting-be.annhungspa.id.vn" -t $DOCKER_IMAGE .
-    - docker push $DOCKER_IMAGE
     - docker run --rm --user $(id -u):$(id -g) -v "$(pwd):/app" -w /app node:22-alpine sh -c "yarn install --frozen-lockfile && yarn lint"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
