@@ -9,11 +9,10 @@ import {
 } from 'typeorm';
 import { User } from './user.entity';
 import { Award } from './award.entity';
-import {PerformanceEntity} from "./performance.entity";
+import { PerformanceEntity } from './performance.entity';
 @Entity('votes')
 // Case 1: Bầu cho NGƯỜI -> Bắt buộc phải gắn với 1 giải thưởng (Award)
 @Unique('unique_vote_candidate', ['awardId', 'voterId', 'candidateId'])
-
 // Case 2: Bầu cho TIẾT MỤC -> Độc lập, không cần giải thưởng
 // (Một user chỉ được vote cho 1 tiết mục cụ thể 1 lần)
 @Unique('unique_vote_performance', ['voterId', 'performanceId'])
@@ -49,7 +48,9 @@ export class Vote {
   @JoinColumn({ name: 'candidate_id' })
   candidate: User;
 
-  @ManyToOne(() => PerformanceEntity, (perf) => perf.votes, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PerformanceEntity, (perf) => perf.votes, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'performance_id' })
   performance: PerformanceEntity;
 }

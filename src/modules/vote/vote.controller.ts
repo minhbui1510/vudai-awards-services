@@ -39,8 +39,14 @@ export class VoteController {
     description: 'Cần truyền awardId vì bầu người phải gắn với giải thưởng.',
   })
   @ApiBody({ type: CreateCandidateVoteDto })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'Bầu chọn thành công.' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Quá số lượng cho phép.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Bầu chọn thành công.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Quá số lượng cho phép.',
+  })
   voteForCandidate(@Body() dto: CreateCandidateVoteDto) {
     return this.voteService.voteForCandidate(dto);
   }
@@ -48,7 +54,12 @@ export class VoteController {
   @Get('my-votes/candidate')
   @ApiOperation({ summary: 'Xem danh sách Ứng viên mình đã bầu' })
   @ApiQuery({ name: 'awardId', required: true, example: 1 })
-  @ApiQuery({ name: 'voterId', required: true, example: 10, description: 'ID người xem' })
+  @ApiQuery({
+    name: 'voterId',
+    required: true,
+    example: 10,
+    description: 'ID người xem',
+  })
   getMyCandidateVotes(
     @Query('awardId', ParseIntPipe) awardId: number,
     @Query('voterId', ParseIntPipe) voterId: number,
@@ -78,7 +89,10 @@ export class VoteController {
     description: 'Không cần awardId, bầu độc lập.',
   })
   @ApiBody({ type: CreatePerformanceVoteDto })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'Bầu chọn thành công.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Bầu chọn thành công.',
+  })
   voteForPerformance(@Body() dto: CreatePerformanceVoteDto) {
     return this.voteService.voteForPerformance(dto);
   }

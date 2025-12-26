@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {PerformanceEntity} from "../../../entities/performance.entity";
+import { PerformanceEntity } from '../../../entities/performance.entity';
 
 // 1. DTO con: Chỉ lấy thông tin an toàn của User (Người biểu diễn)
 export class PerformerDto {
@@ -29,7 +29,10 @@ export class PerformanceResponseDto {
   @ApiProperty({ example: '2023-12-25T00:00:00.000Z' })
   createdAt: Date;
 
-  @ApiProperty({ type: [PerformerDto], description: 'Danh sách người biểu diễn' })
+  @ApiProperty({
+    type: [PerformerDto],
+    description: 'Danh sách người biểu diễn',
+  })
   performers: PerformerDto[];
 
   // Constructor này giúp chuyển đổi từ Entity sang DTO dễ dàng

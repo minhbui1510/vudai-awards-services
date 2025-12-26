@@ -22,7 +22,6 @@ export class CreateCandidateVoteDto {
   candidateIds: number[];
 }
 export class CreatePerformanceVoteDto {
-
   @ApiProperty({ description: 'ID của người đi bầu (Voter)', example: 10 })
   @IsInt()
   @IsNotEmpty()

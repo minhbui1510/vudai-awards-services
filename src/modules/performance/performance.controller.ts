@@ -16,7 +16,10 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { PerformanceService } from './performance.service';
-import {CreatePerformanceDto, UpdatePerformanceDto} from "./dto/cu-performance.dto";
+import {
+  CreatePerformanceDto,
+  UpdatePerformanceDto,
+} from './dto/cu-performance.dto';
 
 @ApiTags('Performances (Quản lý tiết mục)') // Gom nhóm API trong Swagger
 @Controller('performances') // Nên dùng số nhiều cho RESTful API
@@ -68,7 +71,9 @@ export class PerformanceController {
 
   // --- CẬP NHẬT ---
   @Patch(':id')
-  @ApiOperation({ summary: 'Cập nhật tiết mục (Tên, mô tả, danh sách người diễn)' })
+  @ApiOperation({
+    summary: 'Cập nhật tiết mục (Tên, mô tả, danh sách người diễn)',
+  })
   @ApiParam({ name: 'id', description: 'ID của tiết mục cần sửa' })
   @ApiBody({ type: UpdatePerformanceDto })
   @ApiResponse({

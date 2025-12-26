@@ -7,7 +7,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
-import {PerformanceEntity} from "./performance.entity";
+import { PerformanceEntity } from './performance.entity';
 @Entity('user_performances')
 export class UserPerformance {
   @PrimaryGeneratedColumn()
@@ -26,11 +26,15 @@ export class UserPerformance {
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @ManyToOne(() => User, (user) => user.userPerformances, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, (user) => user.userPerformances, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @ManyToOne(() => PerformanceEntity, (perf) => perf.userPerformances, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PerformanceEntity, (perf) => perf.userPerformances, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'performance_id' })
   performance: PerformanceEntity;
 }

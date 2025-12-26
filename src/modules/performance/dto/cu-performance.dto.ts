@@ -1,6 +1,6 @@
 // src/modules/performance/dto/create-performance.dto.ts
 import { IsString, IsOptional, IsArray, IsNumber } from 'class-validator';
-import {ApiProperty, ApiPropertyOptional, PartialType} from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 
 export class CreatePerformanceDto {
   @ApiProperty({

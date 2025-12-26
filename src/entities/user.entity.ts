@@ -6,7 +6,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Vote } from './vote.entity';
-import {UserPerformance} from "./user-performance.entity";
+import { UserPerformance } from './user-performance.entity';
 
 @Entity('users')
 export class User {

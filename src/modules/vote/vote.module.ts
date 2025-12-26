@@ -4,7 +4,7 @@ import { VoteController } from './vote.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Vote } from '../../entities/vote.entity';
 import { Award } from '../../entities/award.entity';
-import {PerformanceEntity} from "../../entities/performance.entity";
+import { PerformanceEntity } from '../../entities/performance.entity';
 
 @Module({
   imports: [

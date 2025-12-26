@@ -8,11 +8,19 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
 import { Vote } from '../../entities/vote.entity';
 import { Award } from '../../entities/award.entity';
-import { CreateCandidateVoteDto, CreatePerformanceVoteDto } from './dto/create-vote.dto';
-import { CandidateResultDto, PerformanceResultDto } from './dto/vote-response.dto';
+import {
+  CreateCandidateVoteDto,
+  CreatePerformanceVoteDto,
+} from './dto/create-vote.dto';
+import {
+  CandidateResultDto,
+  PerformanceResultDto,
+  RawCandidateResult,
+  RawPerformanceResult,
+} from './dto/vote-response.dto';
 import { PerformanceResponseDto } from '../performance/dto/performance-response.dto';
 import { PerformanceEntity } from '../../entities/performance.entity';
-import {shuffleArray} from "../../utils/sort.helper";
+import { shuffleArray } from '../../utils/sort.helper';
 
 @Injectable()
 export class VoteService {
@@ -36,7 +44,9 @@ export class VoteService {
     // 1. Kiểm tra giải thưởng tồn tại
     const award = await this.awardRepository.findOneBy({ id: awardId });
     if (!award) {
-      throw new NotFoundException(`Giải thưởng với ID ${awardId} không tồn tại.`);
+      throw new NotFoundException(
+        `Giải thưởng với ID ${awardId} không tồn tại.`,
+      );
     }
 
     // 2. Validate số lượng được phép bầu
@@ -97,17 +107,19 @@ export class VoteService {
       // LOGIC MỚI: Nếu phiếu bằng nhau, ai đạt được mốc đó SỚM HƠN (ASC) thì đứng trước
       .addOrderBy('"lastVoteTime"', 'ASC')
       .limit(3) // Lấy top 3
-      .getRawMany();
+      .getRawMany<RawCandidateResult>();
 
     // Map sang DTO
-   const rankedResults = rawResults.map((item, index) => ({
+    const rankedResults: CandidateResultDto[] = rawResults.map(
+      (item, index) => ({
         candidateId: item.candidateId,
         candidateName: item.candidateName,
         candidateAvatar: item.candidateAvatar,
         totalVotes: Number(item.totalVotes),
         rank: index + 1,
-    }));
-   return shuffleArray(rankedResults);
+      }),
+    );
+    return shuffleArray(rankedResults);
   }
 
   // Xem tôi đã bầu ai trong giải này
@@ -183,7 +195,7 @@ export class VoteService {
       // Ai đạt mốc phiếu này trước thì ưu tiên xếp trên
       .addOrderBy('"lastVoteTime"', 'ASC')
       .limit(3)
-      .getRawMany();
+      .getRawMany<RawPerformanceResult>();
 
     if (!aggregatedVotes.length) {
       return [];

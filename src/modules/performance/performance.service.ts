@@ -4,7 +4,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm'; // Bỏ 'In' nếu không dùng
 import { PerformanceEntity } from '../../entities/performance.entity';
 import { UserPerformance } from '../../entities/user-performance.entity';
-import { CreatePerformanceDto, UpdatePerformanceDto } from './dto/cu-performance.dto';
+import {
+  CreatePerformanceDto,
+  UpdatePerformanceDto,
+} from './dto/cu-performance.dto';
 import { PerformanceResponseDto } from './dto/performance-response.dto';
 
 @Injectable()
@@ -24,12 +27,15 @@ export class PerformanceService {
       relations: ['userPerformances', 'userPerformances.user'],
     });
 
-    if (!performance) throw new NotFoundException(`Performance with ID ${id} not found`);
+    if (!performance)
+      throw new NotFoundException(`Performance with ID ${id} not found`);
     return performance;
   }
 
   // 1. Tạo tiết mục mới
-  async create(createDto: CreatePerformanceDto): Promise<PerformanceResponseDto> {
+  async create(
+    createDto: CreatePerformanceDto,
+  ): Promise<PerformanceResponseDto> {
     const performance = this.performanceRepo.create({
       name: createDto.name,
       description: createDto.description,
@@ -66,7 +72,10 @@ export class PerformanceService {
   }
 
   // 4. Cập nhật
-  async update(id: number, updateDto: UpdatePerformanceDto): Promise<PerformanceResponseDto> {
+  async update(
+    id: number,
+    updateDto: UpdatePerformanceDto,
+  ): Promise<PerformanceResponseDto> {
     // Phải lấy Entity thô để merge, không dùng this.findOne(id) được nữa
     const performance = await this.getEntity(id);
 
