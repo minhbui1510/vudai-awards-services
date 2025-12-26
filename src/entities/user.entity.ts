@@ -6,6 +6,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Vote } from './vote.entity';
+import {UserPerformance} from "./user-performance.entity";
 
 @Entity('users')
 export class User {
@@ -31,4 +32,7 @@ export class User {
   // Relation: Những phiếu người này NHẬN ĐƯỢC (là candidate)
   @OneToMany(() => Vote, (vote) => vote.candidate)
   votesReceived: Vote[];
+
+  @OneToMany(() => UserPerformance, (up) => up.user)
+  userPerformances: UserPerformance[];
 }

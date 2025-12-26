@@ -6,29 +6,33 @@ import {
   JoinColumn,
   Unique,
   Column,
-} from 'typeorm'; // Bỏ import Check
+} from 'typeorm';
 import { User } from './user.entity';
 import { Award } from './award.entity';
-
+import {PerformanceEntity} from "./performance.entity";
 @Entity('votes')
-// Vẫn giữ Unique để 1 người không spam click bầu nhiều lần cho 1 ứng viên
-@Unique('unique_vote_per_candidate_in_award', [
-  'awardId',
-  'voterId',
-  'candidateId',
-])
+// Case 1: Bầu cho NGƯỜI -> Bắt buộc phải gắn với 1 giải thưởng (Award)
+@Unique('unique_vote_candidate', ['awardId', 'voterId', 'candidateId'])
+
+// Case 2: Bầu cho TIẾT MỤC -> Độc lập, không cần giải thưởng
+// (Một user chỉ được vote cho 1 tiết mục cụ thể 1 lần)
+@Unique('unique_vote_performance', ['voterId', 'performanceId'])
 export class Vote {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ name: 'award_id' })
-  awardId: number;
+  // CẬP NHẬT: Cho phép null (để dùng cho trường hợp vote Performance)
+  @Column({ name: 'award_id', nullable: true })
+  awardId: number | null;
 
   @Column({ name: 'voter_id' })
   voterId: number;
 
-  @Column({ name: 'candidate_id' })
-  candidateId: number;
+  @Column({ name: 'candidate_id', nullable: true })
+  candidateId: number | null;
+
+  @Column({ name: 'performance_id', nullable: true })
+  performanceId: number | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -44,4 +48,8 @@ export class Vote {
   @ManyToOne(() => User, (user) => user.votesReceived, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'candidate_id' })
   candidate: User;
+
+  @ManyToOne(() => PerformanceEntity, (perf) => perf.votes, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'performance_id' })
+  performance: PerformanceEntity;
 }

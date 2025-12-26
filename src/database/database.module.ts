@@ -23,7 +23,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         database: configService.get<string>('DB_DATABASE'),
         entities: [__dirname + '/../**/*.entity{.ts,.js}'], // Tự động load các file entity
         autoLoadEntities: true,
-        synchronize: false, // QUAN TRỌNG: Chỉ để true khi dev. Lên prod phải tắt đi để tránh mất dữ liệu!
+        synchronize: true, // QUAN TRỌNG: Chỉ để true khi dev. Lên prod phải tắt đi để tránh mất dữ liệu!
       }),
     }),
 
