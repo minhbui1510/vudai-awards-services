@@ -11,12 +11,12 @@ export class CreateUserDto {
   name: string;
 
   @ApiProperty({
-    description: 'Số bí mật (định danh riêng)',
-    example: '0123456789',
+    description: 'Mật khẩu (mã PIN 6 số)',
+    example: '123456',
   })
   @IsString()
   @IsNotEmpty()
-  secretNumber: string;
+  password: string;
 
   @ApiProperty({
     description: 'Link ảnh đại diện',

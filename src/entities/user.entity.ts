@@ -19,8 +19,8 @@ export class User {
   @Column({ name: 'avatar_url', type: 'text', nullable: true })
   avatarUrl: string;
 
-  @Column({ name: 'secret_number', length: 50 })
-  secretNumber: string; // Lưu string để giữ số 0 ở đầu
+  @Column({ name: 'password', length: 255, nullable: true, select: false })
+  password?: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
