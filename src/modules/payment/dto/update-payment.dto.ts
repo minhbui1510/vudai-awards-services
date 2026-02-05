@@ -17,6 +17,11 @@ export class UpdatePaymentDto {
     @IsNotEmpty()
     isPaid: boolean;
 
+    @ApiProperty({ example: 100000, description: 'Amount paid' })
+    @IsNumber()
+    @IsOptional()
+    amount?: number;
+
     @ApiProperty({ example: 'Chuyển khoản Vietcombank', description: 'Note' })
     @IsString()
     @IsOptional()

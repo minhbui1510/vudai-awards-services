@@ -16,6 +16,13 @@ export class PaymentController {
         return this.paymentService.getStatusByMonth(targetMonth);
     }
 
+    @Get('yearly')
+    @ApiOperation({ summary: 'Get payment status grid for a whole year' })
+    async getYearly(@Query('year') year: string) {
+        const targetYear = year || new Date().getFullYear().toString();
+        return this.paymentService.getYearlyStatus(targetYear);
+    }
+
     @Post('update')
     @ApiOperation({ summary: 'Update payment status for a user' })
     updatePayment(@Body() updateDto: UpdatePaymentDto) {
