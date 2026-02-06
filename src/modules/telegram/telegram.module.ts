@@ -8,9 +8,10 @@ import { TelegrafModule } from 'nestjs-telegraf';
       token:
         process.env.TELEGRAM_BOT_TOKEN ||
         '8263141549:AAHEYE5yog73JuPU7v7EjybVkGtYamgStGQ',
+      launchOptions: false,
     }),
   ],
   controllers: [TelegramController],
   providers: [TelegramService],
 })
-export class TelegramModule {}
+export class TelegramModule { }
