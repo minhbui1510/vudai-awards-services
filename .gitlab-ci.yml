@@ -25,11 +25,13 @@ run_tests:
 # --- STAGE BUILD ---
 build_prod:
   stage: build
+  variables:
+    ENV_TYPE: "prod"
   script:
-    - echo "🚀 Building $APP_NAME với tag $APP_TAG"
+    - echo "🚀 Building $APP_NAME cho môi trường $ENV_TYPE với tag $APP_TAG"
     - chmod +x build.sh
-    # build.sh sẽ push lên Docker Hub: $DOCKER_USERNAME/$APP_NAME:$APP_TAG
-    - sh build.sh "$APP_TAG" "prod" "$APP_NAME"
+    # build.sh sẽ push lên Docker Hub: minhbui15/$APP_NAME:$APP_TAG
+    - sh build.sh "$APP_TAG" "$ENV_TYPE" "$APP_NAME"
     - echo "✅ $APP_NAME build thành công!"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
@@ -39,8 +41,12 @@ deploy_prod:
   stage: deploy
   needs:
     - build_prod
+  variables:
+    ENV_TYPE: "prod"
+    APP_TAG: "prod-$CI_COMMIT_SHORT_SHA"
   script:
-  script:
+    - echo "🚀 Starting PRODUCTION deployment bản $APP_TAG..."
+    
     # 1. Cài đặt OpenSSH Client
     - apk add --no-cache openssh-client
 
