@@ -4,13 +4,15 @@ stages:
   - deploy
 
 variables:
-  DOCKER_IMAGE: $IMAGE_NAME:latest
+  APP_TAG: "prod-$CI_COMMIT_SHORT_SHA"
+  APP_NAME: "vudai-backend"
   GIT_CLEAN_FLAGS: -ffdx
 
 default:
   tags:
     - vu-dai-backend
 
+# --- STAGE TEST ---
 run_tests:
   stage: test
   image: node:22-alpine
@@ -20,32 +22,40 @@ run_tests:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
-build_image:
+# --- STAGE BUILD ---
+build_prod:
   stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:v1.14.0-debug
-    entrypoint: [""]
   script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"https://index.docker.io/v1/\":{\"auth\":\"$(printf "%s:%s" "${DOCKER_USERNAME}" "${DOCKER_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor
-      --context "${CI_PROJECT_DIR}"
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${DOCKER_IMAGE}"
-  only:
-    - main
+    - echo "🚀 Building $APP_NAME với tag $APP_TAG"
+    - chmod +x build.sh
+    # build.sh sẽ push lên Docker Hub: $DOCKER_USERNAME/$APP_NAME:$APP_TAG
+    - ./build.sh "$APP_TAG" "prod" "$APP_NAME"
+    - echo "✅ $APP_NAME build thành công!"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
 
+# --- STAGE DEPLOY ---
 deploy_prod:
   stage: deploy
-  # No 'image' needed
+  needs:
+    - build_prod
   script:
-    - if [ -z "$DEPLOY_PATH_DEV" ]; then echo "Error - DEPLOY_PATH_DEV is empty. Check GitLab Variables!"; exit 1; fi
+    # 1. CD vào thư mục deploy (Đảm bảo đường dẫn này đúng trên server Runner)
     - cd $DEPLOY_PATH_DEV
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+    # 2. Kiểm tra nếu chưa có dòng APP_TAG thì thêm vào cuối file .env
+    - grep -q "^APP_TAG=" .env || echo "APP_TAG=" >> .env
+
+    # 3. Dùng lệnh sed để cập nhật giá trị APP_TAG mới
+    - sed -i "s/^APP_TAG=.*/APP_TAG=$APP_TAG/" .env
+    - echo "✅ Đã cập nhật tag $APP_TAG vào file .env"
+
+    # 4. Pull và Restart container
     - docker compose pull
     - docker compose up -d
     - docker image prune -f
-  only:
-    - main
+    - echo "✅ PRODUCTION Deployment completed!"
   environment:
     name: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
