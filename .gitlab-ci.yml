@@ -29,7 +29,7 @@ build_prod:
     - echo "🚀 Building $APP_NAME với tag $APP_TAG"
     - chmod +x build.sh
     # build.sh sẽ push lên Docker Hub: $DOCKER_USERNAME/$APP_NAME:$APP_TAG
-    - ./build.sh "$APP_TAG" "prod" "$APP_NAME"
+    - sh build.sh "$APP_TAG" "prod" "$APP_NAME"
     - echo "✅ $APP_NAME build thành công!"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"

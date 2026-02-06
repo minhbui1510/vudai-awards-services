@@ -15,10 +15,10 @@ echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
 DOCKER_IMAGE="$DOCKER_USERNAME/$APP_NAME"
 
 # Build Image
-if [ "$APP_NAME" == "vudai-frontend" ]; then
+if [ "$APP_NAME" = "vudai-frontend" ]; then
     # Frontend cần biến môi trường API URL
     # Giả sử URL cố định hoặc cũng có thể truyền vào script nếu muốn linh động hơn
-    API_URL="https://voting-be.annhungspa.id.vn"
+    API_URL="https://api.langvudai.io.vn"
     docker build --build-arg VITE_API_BASE_URL="$API_URL" -t "$DOCKER_IMAGE:$APP_TAG" .
 else
     # Backend
