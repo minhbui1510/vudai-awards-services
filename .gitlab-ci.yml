@@ -23,19 +23,23 @@ run_tests:
     - if: $CI_COMMIT_BRANCH == "main"
 
 # --- STAGE BUILD ---
+# --- STAGE BUILD ---
 build_prod:
   stage: build
+  image: docker:24.0.5 # Sử dụng image có sẵn docker client
+  services:
+    - docker:24.0.5-dind # Kích hoạt service Docker-in-Docker
   variables:
     ENV_TYPE: "prod"
+    DOCKER_HOST: tcp://docker:2375 # Kết nối tới service dind
+    DOCKER_TLS_CERTDIR: ""
   script:
     - echo "🚀 Building $APP_NAME cho môi trường $ENV_TYPE với tag $APP_TAG"
     - chmod +x build.sh
-    # build.sh sẽ push lên Docker Hub: minhbui15/$APP_NAME:$APP_TAG
     - sh build.sh "$APP_TAG" "$ENV_TYPE" "$APP_NAME"
     - echo "✅ $APP_NAME build thành công!"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
-
 # --- STAGE DEPLOY ---
 deploy_prod:
   stage: deploy
