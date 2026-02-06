@@ -1,31 +1,92 @@
 #!/bin/bash
 
-# Nhận tham số từ CI (APP_TAG và ENV_TYPE)
-APP_TAG=$1
-ENV_TYPE=$2
-APP_NAME=$3
+# Docker Hub configuration
+DOCKER_USERNAME="${DOCKER_USERNAME:-minhbui15}"
+TAG="${1:-latest}"       # Tham số 1: Tag (mặc định latest)
+ENV_TYPE="${2:-dev}"     # Tham số 2: Môi trường (dev/prod)
+APP_NAME="${3:-vu-dai-backend}" # Tham số 3: Tên App (mặc định là portal cũ)
 
-echo "🚀 Starting build for $APP_NAME ($ENV_TYPE) - Tag: $APP_TAG"
-
-# Login Docker Hub
-echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-
-# Xác định tên Image dựa trên môi trường (nếu cần phân biệt)
-# Ở đây ta giả sử dùng chung tên repository cho đơn giản, tag sẽ phân biệt
-DOCKER_IMAGE="$DOCKER_USERNAME/$APP_NAME"
-
-# Build Image
-if [ "$APP_NAME" = "vudai-frontend" ]; then
-    # Frontend cần biến môi trường API URL
-    # Giả sử URL cố định hoặc cũng có thể truyền vào script nếu muốn linh động hơn
-    API_URL="https://api.langvudai.io.vn"
-    docker build --build-arg VITE_API_BASE_URL="$API_URL" -t "$DOCKER_IMAGE:$APP_TAG" .
+# Tên Image sẽ thay đổi theo tên App
+if [ "$ENV_TYPE" == "dev" ]; then
+    IMAGE_NAME="${APP_NAME}-monorepo"
 else
-    # Backend
-    docker build -t "$DOCKER_IMAGE:$APP_TAG" .
+    IMAGE_NAME="${APP_NAME}"
 fi
 
-# Push Image
-docker push "$DOCKER_IMAGE:$APP_TAG"
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
 
-echo "✅ Build & Push completed for $DOCKER_IMAGE:$APP_TAG"
+echo -e "${YELLOW}🚀 Starting Docker build and push process for Monorepo...${NC}"
+echo -e "${YELLOW}Target Application: ${APP_NAME}${NC}"
+echo -e "${YELLOW}Environment: ${ENV_TYPE}${NC}"
+echo -e "${YELLOW}Using Tag: ${TAG}${NC}"
+
+# Check if Docker is running
+if ! docker info > /dev/null 2>&1; then
+    echo -e "${RED}❌ Docker is not running. Please start Docker and try again.${NC}"
+    exit 1
+fi
+
+# ==========================================
+# 1. LOGIN WITH RETRY
+# ==========================================
+if [ ! -z "$DOCKER_PASSWORD" ]; then
+    echo -e "${YELLOW}🔐 Logging into Docker Hub...${NC}"
+    n=0
+    until [ "$n" -ge 5 ]
+    do
+        if echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin; then
+            echo -e "${GREEN}✅ Docker login successful!${NC}"
+            break
+        fi
+        n=$((n+1))
+        echo -e "${RED}⚠️  Login failed (Attempt $n/5). Retrying in 5s...${NC}"
+        sleep 5
+    done
+    if [ "$n" -ge 5 ]; then exit 1; fi
+else
+    echo -e "${YELLOW}⚠️  No DOCKER_PASSWORD found, assuming already logged in...${NC}"
+fi
+
+# ==========================================
+# 2. BUILD IMAGE (Sử dụng --build-arg APP_NAME)
+# ==========================================
+# Quan trọng: Truyền APP_NAME vào Dockerfile để NestJS biết build app nào
+echo -e "${YELLOW}📦 Building Docker image: ${DOCKER_USERNAME}/${IMAGE_NAME}:${TAG}${NC}"
+
+if docker build --build-arg APP_NAME="${APP_NAME}" -t "${DOCKER_USERNAME}/${IMAGE_NAME}:${TAG}" .; then
+    echo -e "${GREEN}✅ Docker image for ${APP_NAME} built successfully!${NC}"
+else
+    echo -e "${RED}❌ Docker build failed!${NC}"
+    exit 1
+fi
+
+# ==========================================
+# 3. PUSH IMAGE WITH RETRY
+# ==========================================
+echo -e "${YELLOW}📤 Pushing image to Docker Hub...${NC}"
+n=0
+until [ "$n" -ge 5 ]
+do
+    if docker push "${DOCKER_USERNAME}/${IMAGE_NAME}:${TAG}"; then
+        echo -e "${GREEN}✅ Image pushed successfully!${NC}"
+        break
+    fi
+    n=$((n+1))
+    echo -e "${RED}⚠️  Push failed (Attempt $n/5). Retrying in 5s...${NC}"
+    sleep 5
+done
+
+# ==========================================
+# 4. TAG & PUSH 'LATEST' (Nếu là bản mới nhất)
+# ==========================================
+if [ "$TAG" != "latest" ]; then
+    echo -e "${YELLOW}🏷️  Tagging as latest...${NC}"
+    docker tag "${DOCKER_USERNAME}/${IMAGE_NAME}:${TAG}" "${DOCKER_USERNAME}/${IMAGE_NAME}:latest"
+    docker push "${DOCKER_USERNAME}/${IMAGE_NAME}:latest"
+fi
+
+echo -e "${GREEN}🎊 All done! ${APP_NAME} image is now on Docker Hub.${NC}"
