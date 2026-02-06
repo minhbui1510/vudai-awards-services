@@ -26,7 +26,7 @@ export class Payment {
     @Column({ type: 'varchar', length: 7 }) // Định dạng "YYYY-MM"
     month: string;
 
-    @Column({ type: 'decimal', precision: 12, scale: 2, default: 100000 })
+    @Column({ type: 'numeric', default: 100000 })
     amount: number;
 
     @Column({ type: 'boolean', default: false })

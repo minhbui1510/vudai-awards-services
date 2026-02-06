@@ -77,4 +77,31 @@ export class DashboardService {
 
         return activities;
     }
+
+    async getUserPaymentStatus(userId: number) {
+        const latestPayment = await this.paymentRepository.findOne({
+            where: { userId, isPaid: true },
+            order: { month: 'DESC' },
+        });
+
+        const now = new Date();
+        const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+        let status: 'chưa nộp' | 'đã nộp' | 'nộp đủ' = 'chưa nộp';
+
+        if (latestPayment) {
+            if (latestPayment.month > currentMonth) {
+                status = 'nộp đủ';
+            } else if (latestPayment.month === currentMonth) {
+                status = 'đã nộp';
+            } else {
+                status = 'chưa nộp';
+            }
+        }
+
+        return {
+            latestMonth: latestPayment ? latestPayment.month : null,
+            status,
+        };
+    }
 }
