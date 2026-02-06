@@ -52,13 +52,13 @@ export class TictactoeGateway implements OnGatewayConnection, OnGatewayDisconnec
     @SubscribeMessage('joinMatchmaking')
     handleJoinMatchmaking(
         @ConnectedSocket() client: Socket,
-        @MessageBody() payload: { userId: string; userName: string },
+        @MessageBody() payload: { userId: string; userName: string; size?: number },
     ) {
         // Ensure player is registered first or just use payload
         this.tictactoeService.registerPlayer(client.id, payload.userId, payload.userName);
         this.broadcastOnlineUsers();
 
-        const result = this.tictactoeService.joinMatchmaking(client.id, payload.userId, payload.userName);
+        const result = this.tictactoeService.joinMatchmaking(client.id, payload.userId, payload.userName, payload.size || 3);
 
         if (result.status === 'matched' && result.roomId) {
             client.join(result.roomId);

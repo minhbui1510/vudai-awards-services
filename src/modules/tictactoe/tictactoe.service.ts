@@ -6,6 +6,8 @@ export interface GameState {
     isXNext: boolean;
     winner: string | null;
     isDraw: boolean;
+    winningLine: number[] | null;
+    size: number;
     players: {
         X: { userId: string; userName: string; socketId: string };
         O: { userId: string; userName: string; socketId: string };
@@ -15,7 +17,8 @@ export interface GameState {
 @Injectable()
 export class TictactoeService {
     private games = new Map<string, GameState>();
-    private waitingPlayer: { userId: string; userName: string; socketId: string } | null = null;
+    // Map of size -> Waiting Player
+    private waitingPlayers = new Map<number, { userId: string; userName: string; socketId: string }>();
 
     // Map socketId -> User info
     private socketUsers = new Map<string, { userId: string; userName: string }>();
@@ -31,9 +34,12 @@ export class TictactoeService {
         this.socketUsers.delete(socketId);
 
         if (user) {
-            // Check if this user was waiting
-            if (this.waitingPlayer && this.waitingPlayer.socketId === socketId) {
-                this.waitingPlayer = null;
+            // Check if this user was waiting in any queue
+            for (const [size, waiting] of this.waitingPlayers.entries()) {
+                if (waiting.socketId === socketId) {
+                    this.waitingPlayers.delete(size);
+                    break;
+                }
             }
             // Check if this user was in a game
             return this.leaveGame(user.userId);
@@ -79,21 +85,23 @@ export class TictactoeService {
         return undefined;
     }
 
-    createPrivateGame(player1: { userId: string; userName: string; socketId: string }, player2: { userId: string; userName: string; socketId: string }): {
+    createPrivateGame(player1: { userId: string; userName: string; socketId: string }, player2: { userId: string; userName: string; socketId: string }, size: number = 3): {
         roomId: string;
         state: GameState;
     } {
         // Ensure neither is waiting anymore
-        if (this.waitingPlayer?.userId === player1.userId) this.waitingPlayer = null;
-        if (this.waitingPlayer?.userId === player2.userId) this.waitingPlayer = null;
+        this.removeWaitingPlayer(player1.userId);
+        this.removeWaitingPlayer(player2.userId);
 
         const roomId = `room_private_${Date.now()}`;
         const newState: GameState = {
             id: roomId,
-            board: Array(9).fill(null),
+            board: Array(size * size).fill(null),
             isXNext: true,
             winner: null,
             isDraw: false,
+            winningLine: null,
+            size,
             players: {
                 X: player1,
                 O: player2,
@@ -104,11 +112,19 @@ export class TictactoeService {
         return { roomId, state: newState };
     }
 
+    removeWaitingPlayer(userId: string) {
+        for (const [s, waiting] of this.waitingPlayers.entries()) {
+            if (waiting.userId === userId) {
+                this.waitingPlayers.delete(s);
+            }
+        }
+    }
+
     getCurrentState(roomId: string) {
         return this.games.get(roomId);
     }
 
-    joinMatchmaking(socketId: string, userId: string, userName: string): {
+    joinMatchmaking(socketId: string, userId: string, userName: string, size: number = 3): {
         roomId?: string;
         status: 'waiting' | 'matched';
         role?: 'X' | 'O';
@@ -132,12 +148,15 @@ export class TictactoeService {
             }
         }
 
-        // 2. Check waiting player
-        if (this.waitingPlayer) {
+        // 2. Check waiting player for this specific size
+        const waitingPlayer = this.waitingPlayers.get(size);
+
+        if (waitingPlayer) {
             // Prevent matching with self
-            if (this.waitingPlayer.userId === userId) {
+            if (waitingPlayer.userId === userId) {
                 // Update socket info if changed
-                this.waitingPlayer.socketId = socketId;
+                waitingPlayer.socketId = socketId;
+                this.waitingPlayers.set(size, waitingPlayer); // ensure updated
                 return { status: 'waiting' };
             }
 
@@ -145,19 +164,21 @@ export class TictactoeService {
             const roomId = `room_${Date.now()}`;
             const newState: GameState = {
                 id: roomId,
-                board: Array(9).fill(null),
+                board: Array(size * size).fill(null),
                 isXNext: true,
                 winner: null,
                 isDraw: false,
+                winningLine: null,
+                size,
                 players: {
-                    X: this.waitingPlayer,
+                    X: waitingPlayer,
                     O: { userId, userName, socketId },
                 },
             };
 
             this.games.set(roomId, newState);
-            const opponentSocketId = this.waitingPlayer.socketId;
-            this.waitingPlayer = null;
+            const opponentSocketId = waitingPlayer.socketId;
+            this.waitingPlayers.delete(size);
 
             return {
                 roomId,
@@ -168,7 +189,10 @@ export class TictactoeService {
                 opponentRole: 'X'
             };
         } else {
-            this.waitingPlayer = { userId, userName, socketId };
+            // Add to waiting list for this size
+            // First remove from other sizes if they switched (optional, but good practice)
+            this.removeWaitingPlayer(userId);
+            this.waitingPlayers.set(size, { userId, userName, socketId });
             return { status: 'waiting' };
         }
     }
@@ -188,10 +212,22 @@ export class TictactoeService {
             throw new Error('Not your turn');
         }
 
+        // Rule for 3x3: First move of BOTH players cannot be in the center (index 4)
+        if (game.size === 3 && index === 4) {
+            const movesCount = game.board.filter(cell => cell !== null).length;
+            // X goes first (0 moves), O goes second (1 move)
+            if (movesCount < 2) {
+                throw new Error('Không được đánh vào ô giữa ở lượt đầu tiên!');
+            }
+        }
+
         const newBoard = [...game.board];
         newBoard[index] = playerSymbol;
 
-        const winner = this.calculateWinner(newBoard);
+        const result = this.calculateWinner(newBoard, game.size); // Changed to get object
+        const winner = result ? result.winner : null;
+        const winningLine = result ? result.line : null;
+
         const isDraw = !winner && newBoard.every((cell) => cell !== null);
 
         const newState: GameState = {
@@ -199,6 +235,7 @@ export class TictactoeService {
             board: newBoard,
             isXNext: !game.isXNext,
             winner,
+            winningLine, // Set winningLine
             isDraw,
         };
 
@@ -207,10 +244,7 @@ export class TictactoeService {
     }
 
     leaveGame(userId: string) {
-        if (this.waitingPlayer?.userId === userId) {
-            this.waitingPlayer = null;
-            return { status: 'ok' };
-        }
+        this.removeWaitingPlayer(userId);
 
         for (const [roomId, game] of this.games.entries()) {
             if (!game.winner && !game.isDraw) {
@@ -267,10 +301,11 @@ export class TictactoeService {
 
         const newState: GameState = {
             ...game,
-            board: Array(9).fill(null),
+            board: Array(game.size * game.size).fill(null),
             isXNext: true,
             winner: null,
             isDraw: false,
+            winningLine: null, // Reset winningLine
             players: {
                 X: newX,
                 O: newO,
@@ -281,17 +316,85 @@ export class TictactoeService {
         return newState;
     }
 
-    private calculateWinner(squares: (string | null)[]) {
-        const lines = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8],
-            [0, 3, 6], [1, 4, 7], [2, 5, 8],
-            [0, 4, 8], [2, 4, 6],
-        ];
-        for (const [a, b, c] of lines) {
-            if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
-                return squares[a];
+    private calculateWinner(squares: (string | null)[], size: number): { winner: string, line: number[] } | null {
+        const winCondition = size === 5 ? 5 : 3;
+
+        // Rows
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c <= size - winCondition; c++) {
+                const start = r * size + c;
+                if (squares[start]) {
+                    let win = true;
+                    const line = [start];
+                    for (let k = 1; k < winCondition; k++) {
+                        if (squares[start + k] !== squares[start]) {
+                            win = false;
+                            break;
+                        }
+                        line.push(start + k);
+                    }
+                    if (win) return { winner: squares[start]!, line };
+                }
             }
         }
+
+        // Columns
+        for (let c = 0; c < size; c++) {
+            for (let r = 0; r <= size - winCondition; r++) {
+                const start = r * size + c;
+                if (squares[start]) {
+                    let win = true;
+                    const line = [start];
+                    for (let k = 1; k < winCondition; k++) {
+                        if (squares[start + k * size] !== squares[start]) {
+                            win = false;
+                            break;
+                        }
+                        line.push(start + k * size);
+                    }
+                    if (win) return { winner: squares[start]!, line };
+                }
+            }
+        }
+
+        // Diagonals (Top-Left to Bottom-Right)
+        for (let r = 0; r <= size - winCondition; r++) {
+            for (let c = 0; c <= size - winCondition; c++) {
+                const start = r * size + c;
+                if (squares[start]) {
+                    let win = true;
+                    const line = [start];
+                    for (let k = 1; k < winCondition; k++) {
+                        if (squares[start + k * size + k] !== squares[start]) {
+                            win = false;
+                            break;
+                        }
+                        line.push(start + k * size + k);
+                    }
+                    if (win) return { winner: squares[start]!, line };
+                }
+            }
+        }
+
+        // Diagonals (Top-Right to Bottom-Left)
+        for (let r = 0; r <= size - winCondition; r++) {
+            for (let c = winCondition - 1; c < size; c++) {
+                const start = r * size + c;
+                if (squares[start]) {
+                    let win = true;
+                    const line = [start];
+                    for (let k = 1; k < winCondition; k++) {
+                        if (squares[start + k * size - k] !== squares[start]) {
+                            win = false;
+                            break;
+                        }
+                        line.push(start + k * size - k);
+                    }
+                    if (win) return { winner: squares[start]!, line };
+                }
+            }
+        }
+
         return null;
     }
 }

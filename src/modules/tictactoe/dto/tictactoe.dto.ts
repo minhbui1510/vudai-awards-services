@@ -6,6 +6,9 @@ export class MatchmakingDto {
 
     @ApiProperty({ example: 'Nguyễn Văn A', description: 'Tên hiển thị của người chơi' })
     userName: string;
+
+    @ApiProperty({ example: 3, description: 'Kích thước bàn cờ (3 hoặc 5)', required: false })
+    size?: number; // 3 or 5
 }
 
 export class MoveDto {
@@ -47,6 +50,9 @@ export class GameStateDto {
 
     @ApiProperty()
     isDraw: boolean;
+
+    @ApiProperty({ example: 3 })
+    size: number;
 
     @ApiProperty({
         type: 'object',
