@@ -10,6 +10,7 @@ import { PerformanceModule } from './modules/performance/performance.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     PaymentModule,
     AuthModule,
     DashboardModule,
+    TictactoeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
