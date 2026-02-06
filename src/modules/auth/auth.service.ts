@@ -32,7 +32,7 @@ export class AuthService {
             throw new UnauthorizedException('Mật khẩu không chính xác');
         }
 
-        const payload = { sub: user.id, name: user.name };
+        const payload = { sub: user.id, name: user.name, role: user.role };
 
         // Xóa password khỏi đối tượng trước khi trả về
         delete user.password;
@@ -61,7 +61,7 @@ export class AuthService {
 
         delete updatedUser.password;
 
-        const payload = { sub: updatedUser.id, name: updatedUser.name };
+        const payload = { sub: updatedUser.id, name: updatedUser.name, role: updatedUser.role };
 
         return {
             message: 'Thiết lập mật khẩu thành công',

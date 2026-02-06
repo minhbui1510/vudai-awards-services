@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,20 +15,28 @@ import {
   ApiResponse,
   ApiParam,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { User } from '../../entities/user.entity';
+import { User, Role } from '../../entities/user.entity';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 
-@ApiTags('Users') // Gom nhóm API trong giao diện Swagger
+@ApiTags('Users')
+@ApiBearerAuth()
 @Controller('user')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UserService) { }
 
   // --- 1. CREATE ---
   @Post()
-  @ApiOperation({ summary: 'Tạo người dùng mới' })
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Tạo người dùng mới (ADMIN)' })
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({ status: 201, description: 'Tạo thành công.', type: User })
   @ApiResponse({ status: 400, description: 'Dữ liệu đầu vào không hợp lệ.' })
@@ -37,7 +46,8 @@ export class UserController {
 
   // --- 2. GET ALL ---
   @Get()
-  @ApiOperation({ summary: 'Lấy danh sách tất cả người dùng' })
+  @Public()
+  @ApiOperation({ summary: 'Lấy danh sách tất cả người dùng (Public)' })
   @ApiResponse({
     status: 200,
     description: 'Danh sách người dùng.',
@@ -72,7 +82,8 @@ export class UserController {
 
   // --- 5. DELETE ---
   @Delete(':id')
-  @ApiOperation({ summary: 'Xóa người dùng' })
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Xóa người dùng (ADMIN)' })
   @ApiParam({ name: 'id', description: 'ID người dùng cần xóa', example: 1 })
   @ApiResponse({ status: 200, description: 'Xóa thành công.' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy người dùng.' })

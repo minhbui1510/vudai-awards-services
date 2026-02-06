@@ -8,10 +8,22 @@ import {
 import { Vote } from './vote.entity';
 import { UserPerformance } from './user-performance.entity';
 
+export enum Role {
+  ADMIN = 'admin',
+  USER = 'user',
+}
+
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
+
+  @Column({
+    type: 'enum',
+    enum: Role,
+    default: Role.USER,
+  })
+  role: Role;
 
   @Column()
   name: string;
