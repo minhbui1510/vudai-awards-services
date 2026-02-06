@@ -43,7 +43,11 @@ deploy_prod:
     - vu-dai-backend
   script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    # Copy file compose mới nhất sang folder deploy (ghi đè file cũ trên server)
+    - cp docker-compose.yml $DEPLOY_PATH_PROD/docker-compose.yml
     - cd $DEPLOY_PATH_PROD
+    # Tạo/Update file .env để app dùng tag 'latest'
+    - echo "APP_TAG=latest" > .env
     - docker compose pull app
     - docker compose up -d app
     - docker image prune -f
