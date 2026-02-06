@@ -40,23 +40,29 @@ deploy_prod:
   needs:
     - build_prod
   script:
-    # 0. Cài đặt các công cụ cần thiết (vì runner chạy image Alpine)
-    - apk add --no-cache docker-cli docker-cli-compose
+  script:
+    # 1. Cài đặt OpenSSH Client
+    - apk add --no-cache openssh-client
 
-    # 1. (Đã bỏ qua cd vào $DEPLOY_PATH_DEV vì đang chạy trong Docker container, file hệ thống không tồn tại)
-    # Chúng ta sẽ dùng file .env và docker-compose.yml ngay tại thư mục code runner checkout về.
+    # 2. Setup SSH Key
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $SSH_HOST >> ~/.ssh/known_hosts
     
-    # 2. Kiểm tra nếu chưa có dòng APP_TAG thì thêm vào cuối file .env
-    - grep -q "^APP_TAG=" .env || echo "APP_TAG=" >> .env
+    # 3. Deploy qua SSH
+    - echo "🚀 Deploying to $SSH_HOST..."
+    - echo "$DOCKER_PASSWORD" | ssh $SSH_USER@$SSH_HOST "docker login -u '$DOCKER_USERNAME' --password-stdin"
+    - |
+      ssh $SSH_USER@$SSH_HOST "cd $DEPLOY_PATH_BE && \
+      grep -q '^APP_TAG=' .env || echo 'APP_TAG=' >> .env && \
+      sed -i 's/^APP_TAG=.*/APP_TAG=$APP_TAG/' .env && \
+      docker compose pull && \
+      docker rm -f vu-dai-backend || true && \
+      docker compose up -d && \
+      docker image prune -f"
 
-    # 3. Dùng lệnh sed để cập nhật giá trị APP_TAG mới
-    - sed -i "s/^APP_TAG=.*/APP_TAG=$APP_TAG/" .env
-    - echo "✅ Đã cập nhật tag $APP_TAG vào file .env"
-
-    # 4. Pull và Restart container (Kết nối với Docker Host qua socket được mount)
-    - docker compose pull
-    - docker compose up -d
-    - docker image prune -f
     - echo "✅ PRODUCTION Deployment completed!"
   environment:
     name: production
