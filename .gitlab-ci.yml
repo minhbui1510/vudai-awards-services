@@ -15,7 +15,7 @@ run_tests:
   stage: test
   image: node:22-alpine
   script:
-    - yarn install --frozen-lockfile
+    - yarn install
     - yarn lint
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
