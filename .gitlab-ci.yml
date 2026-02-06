@@ -13,9 +13,10 @@ default:
 
 run_tests:
   stage: test
+  image: node:22-alpine
   script:
-    # Thêm --user $(id -u):$(id -g) để đồng bộ quyền sở hữu file
-    - docker run --rm --user $(id -u):$(id -g) -v "$(pwd):/app" -w /app node:22-alpine sh -c "yarn install --frozen-lockfile && yarn lint"
+    - yarn install --frozen-lockfile
+    - yarn lint
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
