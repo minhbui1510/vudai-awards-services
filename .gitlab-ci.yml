@@ -5,7 +5,7 @@ stages:
 
 variables:
   APP_TAG: "prod-$CI_COMMIT_SHORT_SHA"
-  APP_NAME: "vudai-backend"
+  APP_NAME: "vu-dai-backend"
   GIT_CLEAN_FLAGS: -ffdx
 
 default:
