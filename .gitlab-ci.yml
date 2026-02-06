@@ -43,7 +43,10 @@ deploy_prod:
     - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
     # Bạn cần thêm SSH_PRIVATE_KEY vào Variables như hướng dẫn trước đó
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > id_rsa
+    - chmod 600 id_rsa
+    - ssh-add id_rsa
+    - rm id_rsa
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - ssh-keyscan $SERVER_IP >> ~/.ssh/known_hosts
