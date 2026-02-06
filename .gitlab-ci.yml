@@ -22,7 +22,12 @@ run_tests:
 
 build_image:
   stage: build
-  # No 'image' or 'services' needed if using a Shell runner with Docker access
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: "tcp://localhost:2375"
   before_script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
