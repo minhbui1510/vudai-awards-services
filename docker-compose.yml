@@ -1,4 +1,4 @@
-version: '3.8'
+name: vu-dai-services
 
 services:
   # --- Service App (NestJS) ---
