@@ -40,9 +40,12 @@ deploy_prod:
   needs:
     - build_prod
   script:
-    # 1. CD vào thư mục deploy (Đảm bảo đường dẫn này đúng trên server Runner)
-    - cd $DEPLOY_PATH_DEV
+    # 0. Cài đặt các công cụ cần thiết (vì runner chạy image Alpine)
+    - apk add --no-cache docker-cli docker-cli-compose
 
+    # 1. (Đã bỏ qua cd vào $DEPLOY_PATH_DEV vì đang chạy trong Docker container, file hệ thống không tồn tại)
+    # Chúng ta sẽ dùng file .env và docker-compose.yml ngay tại thư mục code runner checkout về.
+    
     # 2. Kiểm tra nếu chưa có dòng APP_TAG thì thêm vào cuối file .env
     - grep -q "^APP_TAG=" .env || echo "APP_TAG=" >> .env
 
@@ -50,7 +53,7 @@ deploy_prod:
     - sed -i "s/^APP_TAG=.*/APP_TAG=$APP_TAG/" .env
     - echo "✅ Đã cập nhật tag $APP_TAG vào file .env"
 
-    # 4. Pull và Restart container
+    # 4. Pull và Restart container (Kết nối với Docker Host qua socket được mount)
     - docker compose pull
     - docker compose up -d
     - docker image prune -f
