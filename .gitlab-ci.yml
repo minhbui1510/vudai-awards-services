@@ -4,81 +4,58 @@ stages:
   - deploy
 
 variables:
-  APP_TAG: "prod-$CI_COMMIT_SHORT_SHA"
-  APP_NAME: "vu-dai-backend"
-  GIT_CLEAN_FLAGS: -ffdx
+  # Sử dụng biến IMAGE_NAME từ Settings của bạn
+  DOCKER_IMAGE: $IMAGE_NAME:latest
 
-default:
-  tags:
-    - vu-dai-backend
-
-# --- STAGE TEST ---
+# 1. Stage Test (Chạy Lint và Unit Test)
 run_tests:
   stage: test
   image: node:22-alpine
   script:
-    - yarn install
+    - yarn install --frozen-lockfile
     - yarn lint
+    - yarn test
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
-# --- STAGE BUILD ---
-# --- STAGE BUILD ---
-build_prod:
+# 2. Stage Build (Đóng gói Image bằng Dockerfile đã cung cấp)
+build_image:
   stage: build
-  image: docker:24.0.5 # Sử dụng image có sẵn docker client
+  image: docker:latest
   services:
-    - docker:24.0.5-dind # Kích hoạt service Docker-in-Docker
-  variables:
-    ENV_TYPE: "prod"
-    DOCKER_HOST: tcp://docker:2375 # Kết nối tới service dind
-    DOCKER_TLS_CERTDIR: ""
+    - docker:dind
+  before_script:
+    # Đăng nhập vào Docker Hub bằng biến DOCKER_USERNAME và DOCKER_PASSWORD trong ảnh
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
-    - echo "🚀 Building $APP_NAME cho môi trường $ENV_TYPE với tag $APP_TAG"
-    - chmod +x build.sh
-    - sh build.sh "$APP_TAG" "$ENV_TYPE" "$APP_NAME"
-    - echo "✅ $APP_NAME build thành công!"
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-# --- STAGE DEPLOY ---
+    - docker build -t $DOCKER_IMAGE .
+    - docker push $DOCKER_IMAGE
+  only:
+    - main
+
+# 3. Stage Deploy (Cập nhật server qua Docker Compose)
 deploy_prod:
   stage: deploy
-  needs:
-    - build_prod
-  variables:
-    ENV_TYPE: "prod"
-    APP_TAG: "prod-$CI_COMMIT_SHORT_SHA"
-  script:
-    - echo "🚀 Starting PRODUCTION deployment bản $APP_TAG..."
-    
-    # 1. Cài đặt OpenSSH Client
+  image: alpine:latest
+  before_script:
     - apk add --no-cache openssh-client
-
-    # 2. Setup SSH Key
-
     - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > id_rsa
-    - chmod 600 id_rsa
-    - ssh-add id_rsa
-    - rm id_rsa
+    # Bạn cần thêm SSH_PRIVATE_KEY vào Variables như hướng dẫn trước đó
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan $SSH_HOST >> ~/.ssh/known_hosts
-    
-    # 3. Deploy qua SSH
-    - echo "🚀 Deploying to $SSH_HOST..."
-    - echo "$DOCKER_PASSWORD" | ssh $SSH_USER@$SSH_HOST "docker login -u '$DOCKER_USERNAME' --password-stdin"
+    - ssh-keyscan $SERVER_IP >> ~/.ssh/known_hosts
+  script:
     - |
-      ssh $SSH_USER@$SSH_HOST "cd $DEPLOY_PATH_BE && \
-      grep -q '^APP_TAG=' .env || echo 'APP_TAG=' >> .env && \
-      sed -i 's/^APP_TAG=.*/APP_TAG=$APP_TAG/' .env && \
-      docker compose pull && \
-      docker rm -f vu-dai-backend || true && \
-      docker compose up -d && \
-      docker image prune -f"
-
-    - echo "✅ PRODUCTION Deployment completed!"
+      ssh $SERVER_USER@$SERVER_IP "
+        cd $DEPLOY_PATH_PROD &&
+        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin &&
+        docker compose pull app &&
+        docker compose up -d app &&
+        docker image prune -f
+      "
+  only:
+    - main
   environment:
     name: production
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+  when: manual
