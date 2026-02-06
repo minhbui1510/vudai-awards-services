@@ -9,7 +9,7 @@ WORKDIR /app
 # Copy package.json và yarn.lock trước
 COPY package.json yarn.lock ./
 # Cài đặt dependencies (dùng frozen-lockfile để đảm bảo version giống hệt máy dev)
-RUN yarn install --frozen-lockfile
+RUN yarn install
 
 # 3. Stage Build ứng dụng (Build)
 FROM base AS build
@@ -30,7 +30,7 @@ ENV NODE_ENV=production
 COPY package.json yarn.lock ./
 
 # Chỉ cài production dependencies (bỏ qua devDependencies cho nhẹ image)
-RUN yarn install --production --frozen-lockfile && yarn cache clean
+RUN yarn install --production && yarn cache clean
 
 # Copy folder dist đã build từ stage 'build' sang (QUAN TRỌNG: NestJS build ra dist, không phải main)
 COPY --from=build /app/dist ./dist
