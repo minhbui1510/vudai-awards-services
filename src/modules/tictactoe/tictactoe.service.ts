@@ -27,6 +27,25 @@ export class TictactoeService {
 
     registerPlayer(socketId: string, userId: string, userName: string) {
         this.socketUsers.set(socketId, { userId, userName });
+
+        // Auto-heal: If this user is in waiting list with an old socket ID, update it!
+        for (const [size, waiting] of this.waitingPlayers.entries()) {
+            if (waiting.userId === userId) {
+                waiting.socketId = socketId;
+                this.waitingPlayers.set(size, waiting);
+            }
+        }
+    }
+
+    cleanGhostMatch(roomId: string, ghostSocketId: string) {
+        this.games.delete(roomId);
+        // Ensure ghost is removed from queues
+        for (const [size, waiting] of this.waitingPlayers.entries()) {
+            if (waiting.socketId === ghostSocketId) {
+                this.waitingPlayers.delete(size);
+            }
+        }
+        this.socketUsers.delete(ghostSocketId);
     }
 
     handleDisconnect(socketId: string) {

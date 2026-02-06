@@ -61,24 +61,36 @@ export class TictactoeGateway implements OnGatewayConnection, OnGatewayDisconnec
         const result = this.tictactoeService.joinMatchmaking(client.id, payload.userId, payload.userName, payload.size || 3);
 
         if (result.status === 'matched' && result.roomId) {
-            client.join(result.roomId);
-
-            // If we found a match, we need to notify BOTH players.
-            // The current socket (client) is one of them.
-            // We need to find the other player's socket and make them join too.
-            // However, tictactoeService currently stores data. It needs to store socketId map.
-
-            // Better approach: result should contain the opponent's socketId if matched.
+            // Verify opponent socket validation
+            let validMatch = true;
             if (result.opponentSocketId) {
                 const opponentSocket = this.server.sockets.get(result.opponentSocketId);
-                if (opponentSocket) {
-                    opponentSocket.join(result.roomId);
-                    opponentSocket.emit('matched', { roomId: result.roomId, role: result.opponentRole, state: result.state });
+                if (!opponentSocket) {
+                    console.warn(`Matched with ghost player ${result.state?.players.X.userId === payload.userId ? result.state?.players.O.userId : result.state?.players.X.userId}. Cleaning up.`);
+                    // Opponent is gone. Remove them and try to match again or keep waiting?
+                    // Easiest: Treat as if no match found.
+                    // But we already created a game state. We need to destroy it.
+                    this.tictactoeService.cleanGhostMatch(result.roomId, result.opponentSocketId);
+
+                    // Since we cleaned up, the current user is effectively waiting again.
+                    // But joinMatchmaking logic inside service was "first come served".
+                    // We should probably just return 'waiting' to client and let them wait for next.
+                    // We need to re-add current user to waiting list since createPrivateGame/joinMatchmaking removed them?
+                    // joinMatchmaking removed them from waiting list.
+
+                    // Simplest fix: Just put them back in waiting.
+                    this.tictactoeService.joinMatchmaking(client.id, payload.userId, payload.userName, payload.size || 3);
+
+                    return { event: 'matchmakingData', data: { status: 'waiting' } };
                 }
+
+                // Real match
+                client.join(result.roomId);
+                opponentSocket.join(result.roomId);
+                opponentSocket.emit('matched', { roomId: result.roomId, role: result.opponentRole, state: result.state });
             }
 
             client.emit('matched', { roomId: result.roomId, role: result.role, state: result.state });
-
             this.server.to(result.roomId).emit('gameUpdate', result.state);
         }
 
