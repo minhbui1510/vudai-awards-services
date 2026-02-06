@@ -3,6 +3,8 @@ FROM node:22-alpine AS base
 
 # 2. Stage cài đặt dependencies (Deps)
 FROM base AS deps
+# Cài đặt build tools cho các node-gym native modules (như bcrypt)
+RUN apk add --no-cache python3 make g++ gcc build-base
 WORKDIR /app
 # Copy package.json và yarn.lock trước
 COPY package.json yarn.lock ./

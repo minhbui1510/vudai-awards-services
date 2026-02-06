@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Docker Hub configuration - use environment variables from GitLab CI or fallback to defaults
-DOCKER_USERNAME="${DOCKER_USERNAME:-duynguyen1311}"
+DOCKER_USERNAME="${DOCKER_USERNAME:-minhbui15}"
 IMAGE_NAME="${IMAGE_NAME:-vu-dai-backend}"
 TAG="${1:-latest}"  # Use first argument as tag, default to 'latest'
 
@@ -104,7 +104,7 @@ echo -e "${YELLOW}Pull the image:${NC}"
 echo -e "   ${GREEN}docker pull ${DOCKER_USERNAME}/${IMAGE_NAME}:${TAG}${NC}"
 echo -e ""
 echo -e "${YELLOW}Run the container:${NC}"
-echo -e "   ${GREEN}docker run -d -p 3000:3000 --name vu-dai-backend ${DOCKER_USERNAME}/${IMAGE_NAME}:${TAG}${NC}"
+echo -e "   ${GREEN}docker run -d -p 3002:3002 --name vu-dai-backend \${DOCKER_USERNAME}/\${IMAGE_NAME}:\${TAG}\${NC}"
 echo -e ""
 echo -e "${YELLOW}Run with docker-compose:${NC}"
 echo -e "   ${GREEN}docker-compose up -d${NC}"

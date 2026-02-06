@@ -3,6 +3,9 @@ version: '3.8'
 services:
   # --- Service App (NestJS) ---
   app:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: minhbui15/vu-dai-backend:latest
     container_name: vu-dai-backend
     restart: unless-stopped
