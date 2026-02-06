@@ -38,11 +38,12 @@ build_image:
 # 3. Stage Deploy (Cập nhật server qua Docker Compose)
 deploy_prod:
   stage: deploy
+  image: docker:latest
   tags:
     - vu-dai-backend
   script:
-    - cd $DEPLOY_PATH_PROD
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - cd $DEPLOY_PATH_PROD
     - docker compose pull app
     - docker compose up -d app
     - docker image prune -f
