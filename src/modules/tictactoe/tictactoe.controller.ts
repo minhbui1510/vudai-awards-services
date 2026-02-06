@@ -1,16 +1,15 @@
-import { Controller, Get, Post, Body, Sse, MessageEvent, Query } from '@nestjs/common';
-import { TictactoeService, GameState } from './tictactoe.service';
-import { Observable, map, concat, of } from 'rxjs';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBody } from '@nestjs/swagger';
-import { MatchmakingDto, MoveDto, ResetGameDto, GameStateDto } from './dto/tictactoe.dto';
+import { Controller, Get, Post, Body } from '@nestjs/common';
+import { TictactoeService } from './tictactoe.service';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { MoveDto, ResetGameDto, GameStateDto } from './dto/tictactoe.dto';
 
 @ApiTags('Tic-Tac-Toe (SSE)')
 @Controller('tictactoe')
 export class TictactoeController {
-    constructor(private readonly tictactoeService: TictactoeService) { }
+  constructor(private readonly tictactoeService: TictactoeService) {}
 
-    // Matchmaking is now handled via WebSocket gateway
-    /*
+  // Matchmaking is now handled via WebSocket gateway
+  /*
     @Post('matchmaking')
     @ApiOperation({ summary: 'Tìm kiếm đối thủ hoặc tạo phòng mới' })
     @ApiResponse({ status: 201, description: 'Đã tìm thấy trận hoặc đang chờ.' })
@@ -20,8 +19,8 @@ export class TictactoeController {
     }
     */
 
-    // Heartbeat is not needed for WebSockets
-    /*
+  // Heartbeat is not needed for WebSockets
+  /*
     @Post('heartbeat')
     @ApiOperation({ summary: 'Gửi tín hiệu giữ kết nối' })
     heartbeat(@Body() body: { userId: string; userName: string }) {
@@ -29,14 +28,14 @@ export class TictactoeController {
     }
     */
 
-    @Get('online')
-    @ApiOperation({ summary: 'Lấy danh sách người dùng đang online' })
-    getOnline() {
-        return this.tictactoeService.getOnlineUsers();
-    }
+  @Get('online')
+  @ApiOperation({ summary: 'Lấy danh sách người dùng đang online' })
+  getOnline() {
+    return this.tictactoeService.getOnlineUsers();
+  }
 
-    // SSE events are replaced by WebSocket events
-    /*
+  // SSE events are replaced by WebSocket events
+  /*
     @Sse('events')
     @ApiOperation({ summary: 'Đăng ký nhận sự kiện real-time qua SSE' })
     @ApiQuery({ name: 'roomId', description: 'ID phòng cần theo dõi' })
@@ -53,23 +52,23 @@ export class TictactoeController {
     }
     */
 
-    @Post('move')
-    @ApiOperation({ summary: 'Thực hiện một nước đi' })
-    @ApiResponse({ status: 201, type: GameStateDto })
-    makeMove(@Body() body: MoveDto) {
-        return this.tictactoeService.makeMove(body.roomId, body.userId, body.index);
-    }
+  @Post('move')
+  @ApiOperation({ summary: 'Thực hiện một nước đi' })
+  @ApiResponse({ status: 201, type: GameStateDto })
+  makeMove(@Body() body: MoveDto) {
+    return this.tictactoeService.makeMove(body.roomId, body.userId, body.index);
+  }
 
-    @Post('reset')
-    @ApiOperation({ summary: 'Khởi động lại ván đấu' })
-    @ApiResponse({ status: 201, type: GameStateDto })
-    resetGame(@Body() body: ResetGameDto) {
-        return this.tictactoeService.resetGame(body.roomId);
-    }
+  @Post('reset')
+  @ApiOperation({ summary: 'Khởi động lại ván đấu' })
+  @ApiResponse({ status: 201, type: GameStateDto })
+  resetGame(@Body() body: ResetGameDto) {
+    return this.tictactoeService.resetGame(body.roomId);
+  }
 
-    @Post('leave')
-    @ApiOperation({ summary: 'Thoát khỏi phòng hoặc hủy tìm trận' })
-    leaveGame(@Body() body: { userId: string }) {
-        return this.tictactoeService.leaveGame(body.userId);
-    }
+  @Post('leave')
+  @ApiOperation({ summary: 'Thoát khỏi phòng hoặc hủy tìm trận' })
+  leaveGame(@Body() body: { userId: string }) {
+    return this.tictactoeService.leaveGame(body.userId);
+  }
 }

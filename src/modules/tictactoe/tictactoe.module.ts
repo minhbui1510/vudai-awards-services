@@ -3,6 +3,6 @@ import { TictactoeService } from './tictactoe.service';
 import { TictactoeGateway } from './tictactoe.gateway';
 
 @Module({
-    providers: [TictactoeService, TictactoeGateway],
+  providers: [TictactoeService, TictactoeGateway],
 })
-export class TictactoeModule { }
+export class TictactoeModule {}

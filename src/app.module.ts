@@ -28,4 +28,4 @@ import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

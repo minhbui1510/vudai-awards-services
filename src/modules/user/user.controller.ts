@@ -31,7 +31,7 @@ import { Public } from '../../common/decorators/public.decorator';
 @Controller('user')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UserController {
-  constructor(private readonly userService: UserService) { }
+  constructor(private readonly userService: UserService) {}
 
   // --- 1. CREATE ---
   @Post()

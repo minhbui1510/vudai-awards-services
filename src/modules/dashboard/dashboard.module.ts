@@ -6,8 +6,8 @@ import { User } from '../../entities/user.entity';
 import { Payment } from '../../entities/payment.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([User, Payment])],
-    controllers: [DashboardController],
-    providers: [DashboardService],
+  imports: [TypeOrmModule.forFeature([User, Payment])],
+  controllers: [DashboardController],
+  providers: [DashboardService],
 })
-export class DashboardModule { }
+export class DashboardModule {}

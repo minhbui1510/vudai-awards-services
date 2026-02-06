@@ -10,7 +10,7 @@ export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-  ) { }
+  ) {}
 
   // 1. CREATE: Tạo người dùng mới
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -33,7 +33,8 @@ export class UserService {
   }
 
   async findWithPassword(id: number): Promise<User> {
-    const user = await this.userRepository.createQueryBuilder('user')
+    const user = await this.userRepository
+      .createQueryBuilder('user')
       .addSelect('user.password')
       .where('user.id = :id', { id })
       .getOne();
