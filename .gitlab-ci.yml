@@ -12,7 +12,9 @@ run_tests:
   stage: test
   image: node:22-alpine
   script:
-    - yarn install --frozen-lockfile
+    - corepack enable
+    - yarn set version stable
+    - yarn install --immutable
     - yarn lint
     - yarn test
   rules:
@@ -58,4 +60,3 @@ deploy_prod:
     - main
   environment:
     name: production
-  when: manual
