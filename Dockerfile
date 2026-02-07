@@ -9,7 +9,7 @@ WORKDIR /app
 # Copy package.json và yarn.lock trước
 COPY package.json yarn.lock ./
 # Cài đặt dependencies (dùng frozen-lockfile để đảm bảo version giống hệt máy dev)
-RUN yarn install
+RUN yarn install --immutable
 
 # 3. Stage Build ứng dụng (Build)
 FROM base AS build

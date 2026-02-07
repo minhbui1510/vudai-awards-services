@@ -10,22 +10,19 @@ variables:
 # 1. Stage Test (Chạy Lint và Unit Test)
 run_tests:
   stage: test
-  image: node:22-alpine
+  tags:
+    - village-v
   script:
-    - corepack enable
-    - yarn set version stable
-    - yarn install --immutable
-    - yarn lint
-    - yarn test
+    # Run in docker container to emulate the node environment on shell runner
+    - docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "corepack enable && yarn set version stable && yarn install --immutable && yarn lint && yarn test"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
 # 2. Stage Build (Đóng gói Image bằng Dockerfile đã cung cấp)
 build_image:
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
+  tags:
+    - village-v
   before_script:
     # Đăng nhập vào Docker Hub bằng biến DOCKER_USERNAME và DOCKER_PASSWORD trong ảnh
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
@@ -38,9 +35,8 @@ build_image:
 # 3. Stage Deploy (Cập nhật server qua Docker Compose)
 deploy_prod:
   stage: deploy
-  image: docker:latest
   tags:
-    - vu-dai-backend
+    - village-v
   script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     # Copy file compose mới nhất sang folder deploy (ghi đè file cũ trên server)
