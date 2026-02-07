@@ -30,4 +30,4 @@ import { HoroscopeModule } from './modules/horoscope/horoscope.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

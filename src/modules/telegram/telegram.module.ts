@@ -14,4 +14,4 @@ import { TelegrafModule } from 'nestjs-telegraf';
   controllers: [TelegramController],
   providers: [TelegramService],
 })
-export class TelegramModule { }
+export class TelegramModule {}
