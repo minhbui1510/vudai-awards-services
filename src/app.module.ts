@@ -11,6 +11,7 @@ import { PaymentModule } from './modules/payment/payment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
+import { HoroscopeModule } from './modules/horoscope/horoscope.module';
 
 @Module({
   imports: [
@@ -24,8 +25,9 @@ import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
     AuthModule,
     DashboardModule,
     TictactoeModule,
+    HoroscopeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
