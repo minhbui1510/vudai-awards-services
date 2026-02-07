@@ -7,7 +7,7 @@ export class HoroscopeController {
   constructor(private readonly horoscopeService: HoroscopeService) {}
 
   @Post('generate')
-  async generate(@Body() dto: CreateHoroscopeDto) {
+  generate(@Body() dto: CreateHoroscopeDto) {
     return this.horoscopeService.generateHoroscope(dto);
   }
 }

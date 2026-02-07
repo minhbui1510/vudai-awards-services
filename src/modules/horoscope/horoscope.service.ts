@@ -5,6 +5,7 @@ import {
   House,
   Star,
   Hanh,
+  GioiTinh,
 } from './horoscope.interface';
 import { astro } from 'iztro';
 
@@ -18,9 +19,7 @@ interface IztroStar {
 
 @Injectable()
 export class HoroscopeService {
-  public async generateHoroscope(
-    dto: CreateHoroscopeDto,
-  ): Promise<HoroscopeData> {
+  public generateHoroscope(dto: CreateHoroscopeDto): HoroscopeData {
     const { year, month, day, hour } = dto;
 
     // 1. Prepare Input for Iztro
@@ -30,7 +29,7 @@ export class HoroscopeService {
     else timeIndex = Math.floor((hour + 1) / 2);
 
     // Gender: Iztro 'vi-VN' -> 'Nam' or 'Nữ'
-    const genderName: GenderName = dto.gender === 'Nam' ? 'Nam' : 'Nữ';
+    const genderName: GenderName = dto.gender === GioiTinh.NAM ? 'Nam' : 'Nữ';
     const solarDateStr = `${year}-${month}-${day}`;
 
     // 2. Generate Astrolabe
@@ -77,13 +76,15 @@ export class HoroscopeService {
           name: s.name,
           hanh: this.getStarHanh(s.name),
           type: type,
-          dacTinh: s.brightness as any, // 'Miếu', 'Hãm'... - specific type casting or mapping can be added if needed
+          dacTinh: s.brightness,
         });
       };
 
-      p.majorStars.forEach((s: any) => processStar(s, chinhTinh));
-      p.minorStars.forEach((s: any) => processStar(s, phuTinh));
-      p.adjectiveStars.forEach((s: any) => processStar(s, phuTinh));
+      p.majorStars.forEach((s: any) => processStar(s as IztroStar, chinhTinh));
+      p.minorStars.forEach((s: any) => processStar(s as IztroStar, phuTinh));
+      p.adjectiveStars.forEach((s: any) =>
+        processStar(s as IztroStar, phuTinh),
+      );
 
       // Add 12-circle stars matching Iztro properties
       if (p.changsheng12)

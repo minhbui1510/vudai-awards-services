@@ -21,7 +21,7 @@ export interface Star {
   name: string;
   hanh: Hanh;
   type: 'ChinhTinh' | 'PhuTinh' | 'SatTinh' | 'CatTinh' | 'TapDieu';
-  dacTinh?: 'Mieu' | 'Vuong' | 'Dac' | 'Binh' | 'Ham'; // Miếu địa, Vượng địa, Đắc địa, Bình hòa, Hãm địa
+  dacTinh?: string;
   description?: string; // For tooltip
 }
 
