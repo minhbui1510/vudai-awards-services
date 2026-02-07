@@ -48,6 +48,8 @@ deploy_prod:
     # Tạo/Update file .env để app dùng tag 'latest'
     - echo "APP_TAG=latest" > .env
     - docker compose pull app
+    # Force remove old container to avoid name conflict if compose doesn't handle it
+    - docker rm -f vu-dai-backend || true
     - docker compose up -d app
     - docker image prune -f
   only:
