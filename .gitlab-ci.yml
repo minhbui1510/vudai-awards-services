@@ -15,6 +15,9 @@ run_tests:
   script:
     # Run in docker container to emulate the node environment on shell runner
     - docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "corepack enable && yarn set version stable && yarn install --immutable && yarn lint && yarn test"
+  after_script:
+    # Clean up node_modules created by docker (root) to avoid permission issues
+    - docker run --rm -v "$(pwd):/app" -w /app alpine rm -rf node_modules
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
