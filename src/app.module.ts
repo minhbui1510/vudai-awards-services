@@ -12,6 +12,9 @@ import { AuthModule } from './modules/auth/auth.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
 import { HoroscopeModule } from './modules/horoscope/horoscope.module';
+import { TaiXiuModule } from './modules/tai-xiu/tai-xiu.module';
+
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -26,8 +29,10 @@ import { HoroscopeModule } from './modules/horoscope/horoscope.module';
     DashboardModule,
     TictactoeModule,
     HoroscopeModule,
+    TaiXiuModule,
+    ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
