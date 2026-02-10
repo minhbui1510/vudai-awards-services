@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { PetService } from '../battle-arena/services/pet.service';
 import { Repository, Like } from 'typeorm';
 import { Payment } from '../../entities/payment.entity';
 import { User } from '../../entities/user.entity';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
+import { BATTLE_ARENA_CONFIG } from '../battle-arena/constants/game-config.constants';
 
 @Injectable()
 export class PaymentService {
@@ -12,7 +14,9 @@ export class PaymentService {
     private paymentRepository: Repository<Payment>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
-  ) {}
+    @Inject(forwardRef(() => PetService))
+    private petService: PetService,
+  ) { }
 
   async getStatusByMonth(month: string) {
     const users = await this.userRepository.find({
@@ -31,7 +35,7 @@ export class PaymentService {
         userName: user.name,
         avatarUrl: user.avatarUrl,
         month,
-        amount: payment?.amount || 100000,
+        amount: payment?.amount || BATTLE_ARENA_CONFIG.DEFAULT_PAYMENT_AMOUNT,
         isPaid: payment?.isPaid || false,
         paidAt: payment?.paidAt || null,
         note: payment?.note || '',
@@ -88,9 +92,13 @@ export class PaymentService {
       payment = this.paymentRepository.create({
         userId,
         month,
-        amount: amount || 100000,
+        amount: amount || BATTLE_ARENA_CONFIG.DEFAULT_PAYMENT_AMOUNT,
       });
     }
+
+    // 1. Lưu lại trạng thái cũ trước khi bị ghi đè để tính Delta
+    const oldIsPaid = payment?.isPaid || false;
+    const oldAmount = Number(payment?.amount || 0);
 
     if (amount !== undefined) {
       payment.amount = amount;
@@ -100,6 +108,26 @@ export class PaymentService {
     payment.note = note ?? null;
     payment.paidAt = isPaid ? new Date() : null;
 
-    return await this.paymentRepository.save(payment);
+    const savedPayment = await this.paymentRepository.save(payment);
+
+    // 2. Logic Delta điểm kỹ năng (Chống gian lận nạp rồi rút)
+    const oldPoints = oldIsPaid ? Math.floor(oldAmount / BATTLE_ARENA_CONFIG.VND_PER_SKILL_POINT) : 0;
+    const newPoints = isPaid ? Math.floor(Number(savedPayment.amount) / BATTLE_ARENA_CONFIG.VND_PER_SKILL_POINT) : 0;
+    const deltaPoints = newPoints - oldPoints;
+
+    if (deltaPoints !== 0) {
+      console.log(`[PaymentService] Adjusting points: Delta ${deltaPoints} for User ${userId}`);
+      await this.petService.addSkillPoints(String(userId), deltaPoints);
+    }
+
+    return savedPayment;
+  }
+
+  async calculateTotalPoints(userId: number): Promise<number> {
+    const payments = await this.paymentRepository.find({
+      where: { userId, isPaid: true },
+    });
+    const totalAmount = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+    return Math.floor(totalAmount / BATTLE_ARENA_CONFIG.VND_PER_SKILL_POINT);
   }
 }

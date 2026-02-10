@@ -12,7 +12,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
 import { HoroscopeModule } from './modules/horoscope/horoscope.module';
-import { TaiXiuModule } from './modules/tai-xiu/tai-xiu.module';
+import { BattleArenaModule } from './modules/battle-arena/battle-arena.module';
+
 
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -29,7 +30,8 @@ import { ScheduleModule } from '@nestjs/schedule';
     DashboardModule,
     TictactoeModule,
     HoroscopeModule,
-    TaiXiuModule,
+    BattleArenaModule,
+
     ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
