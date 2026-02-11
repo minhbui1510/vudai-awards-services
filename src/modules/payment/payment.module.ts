@@ -15,4 +15,4 @@ import { BattleArenaModule } from '../battle-arena/battle-arena.module';
   providers: [PaymentService],
   exports: [PaymentService],
 })
-export class PaymentModule { }
+export class PaymentModule {}

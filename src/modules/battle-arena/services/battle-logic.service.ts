@@ -1,82 +1,84 @@
 import { Injectable } from '@nestjs/common';
 
 export enum BattleCommand {
-    STRENGTH = 'STRENGTH', // Đấm
-    DEFENSE = 'DEFENSE',   // Thủ
-    SPEED = 'SPEED',       // Tốc
+  STRENGTH = 'STRENGTH', // Đấm
+  DEFENSE = 'DEFENSE', // Thủ
+  SPEED = 'SPEED', // Tốc
 }
 
 export enum BattleResultType {
-    WIN = 'WIN',
-    LOSS = 'LOSS',
-    DRAW = 'DRAW',
+  WIN = 'WIN',
+  LOSS = 'LOSS',
+  DRAW = 'DRAW',
 }
 
 export interface RoundResult {
-    round: number;
-    player1Move: BattleCommand;
-    player2Move: BattleCommand;
-    winner: 'player1' | 'player2' | 'draw';
-    player1Punchline?: string;
-    player2Punchline?: string;
+  round: number;
+  player1Move: BattleCommand;
+  player2Move: BattleCommand;
+  winner: 'player1' | 'player2' | 'draw';
+  player1Punchline?: string;
+  player2Punchline?: string;
 }
 
 export interface MatchResult {
-    rounds: RoundResult[];
-    matchWinner: 'player1' | 'player2' | 'draw';
-    player1Score: number;
-    player2Score: number;
+  rounds: RoundResult[];
+  matchWinner: 'player1' | 'player2' | 'draw';
+  player1Score: number;
+  player2Score: number;
 }
 
 @Injectable()
 export class BattleLogicService {
+  resolveRound(
+    cmd1: BattleCommand,
+    cmd2: BattleCommand,
+  ): 'player1' | 'player2' | 'draw' {
+    if (cmd1 === cmd2) return 'draw';
+    if (
+      (cmd1 === BattleCommand.STRENGTH && cmd2 === BattleCommand.DEFENSE) ||
+      (cmd1 === BattleCommand.DEFENSE && cmd2 === BattleCommand.SPEED) ||
+      (cmd1 === BattleCommand.SPEED && cmd2 === BattleCommand.STRENGTH)
+    ) {
+      return 'player1';
+    }
+    return 'player2';
+  }
 
-    resolveRound(cmd1: BattleCommand, cmd2: BattleCommand): 'player1' | 'player2' | 'draw' {
-        if (cmd1 === cmd2) return 'draw';
-        if (
-            (cmd1 === BattleCommand.STRENGTH && cmd2 === BattleCommand.DEFENSE) ||
-            (cmd1 === BattleCommand.DEFENSE && cmd2 === BattleCommand.SPEED) ||
-            (cmd1 === BattleCommand.SPEED && cmd2 === BattleCommand.STRENGTH)
-        ) {
-            return 'player1';
-        }
-        return 'player2';
+  simulateMatch(
+    p1Moves: BattleCommand[],
+    p2Moves: BattleCommand[],
+    p1Punchlines: string[] = [],
+    p2Punchlines: string[] = [],
+  ): MatchResult {
+    const rounds: RoundResult[] = [];
+    let p1Score = 0;
+    let p2Score = 0;
+
+    for (let i = 0; i < 3; i++) {
+      const winner = this.resolveRound(p1Moves[i], p2Moves[i]);
+      if (winner === 'player1') p1Score++;
+      if (winner === 'player2') p2Score++;
+
+      rounds.push({
+        round: i + 1,
+        player1Move: p1Moves[i],
+        player2Move: p2Moves[i],
+        winner,
+        player1Punchline: p1Punchlines[i],
+        player2Punchline: p2Punchlines[i],
+      });
     }
 
-    simulateMatch(
-        p1Moves: BattleCommand[],
-        p2Moves: BattleCommand[],
-        p1Punchlines: string[] = [],
-        p2Punchlines: string[] = []
-    ): MatchResult {
-        const rounds: RoundResult[] = [];
-        let p1Score = 0;
-        let p2Score = 0;
+    let matchWinner: 'player1' | 'player2' | 'draw' = 'draw';
+    if (p1Score > p2Score) matchWinner = 'player1';
+    else if (p2Score > p1Score) matchWinner = 'player2';
 
-        for (let i = 0; i < 3; i++) {
-            const winner = this.resolveRound(p1Moves[i], p2Moves[i]);
-            if (winner === 'player1') p1Score++;
-            if (winner === 'player2') p2Score++;
-
-            rounds.push({
-                round: i + 1,
-                player1Move: p1Moves[i],
-                player2Move: p2Moves[i],
-                winner,
-                player1Punchline: p1Punchlines[i],
-                player2Punchline: p2Punchlines[i]
-            });
-        }
-
-        let matchWinner: 'player1' | 'player2' | 'draw' = 'draw';
-        if (p1Score > p2Score) matchWinner = 'player1';
-        else if (p2Score > p1Score) matchWinner = 'player2';
-
-        return {
-            rounds,
-            matchWinner,
-            player1Score: p1Score,
-            player2Score: p2Score
-        };
-    }
+    return {
+      rounds,
+      matchWinner,
+      player1Score: p1Score,
+      player2Score: p2Score,
+    };
+  }
 }

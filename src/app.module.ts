@@ -14,7 +14,6 @@ import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
 import { HoroscopeModule } from './modules/horoscope/horoscope.module';
 import { BattleArenaModule } from './modules/battle-arena/battle-arena.module';
 
-
 import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
@@ -37,4 +36,4 @@ import { ScheduleModule } from '@nestjs/schedule';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

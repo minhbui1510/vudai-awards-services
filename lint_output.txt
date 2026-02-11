@@ -1,0 +1,44 @@
+
+> vudai-awards-services@0.0.1 lint
+> eslint "{src,apps,libs,test}/**/*.ts" --fix
+
+
+/Users/buiminh/WebstormProjects/vu-dai/vudai-awards-services/src/modules/battle-arena/controllers/pet.controller.ts
+   14:10  error    'interval' is defined but never used                                                @typescript-eslint/no-unused-vars
+   45:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+   45:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+   46:42  warning  Unsafe argument of type `any` assigned to a parameter of type `string | undefined`  @typescript-eslint/no-unsafe-argument
+   57:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+   57:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+   58:53  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+   66:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+   66:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+   67:38  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+   74:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+   74:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+   75:40  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+   81:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+   81:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+   82:38  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+   88:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+   88:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+   89:38  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+   95:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+   95:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+   96:41  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+  105:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+  105:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+  107:7   warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+  118:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+  118:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+  120:7   warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+  129:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+  129:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+  130:39  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+  140:11  error    Unsafe assignment of an `any` value                                                 @typescript-eslint/no-unsafe-assignment
+  140:24  error    Unsafe member access .user on an `any` value                                        @typescript-eslint/no-unsafe-member-access
+  141:5   error    Unsafe return of a value of type `Promise<any>`                                     @typescript-eslint/no-unsafe-return
+  141:35  warning  Unsafe argument of type `any` assigned to a parameter of type `string`              @typescript-eslint/no-unsafe-argument
+
+✖ 35 problems (24 errors, 11 warnings)
+

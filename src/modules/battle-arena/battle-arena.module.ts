@@ -8,18 +8,12 @@ import { PetController } from './controllers/pet.controller';
 import { PaymentModule } from '../payment/payment.module';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([Pet]),
-        forwardRef(() => PaymentModule),
-    ],
-    controllers: [PetController],
-    providers: [
-        BattleLogicService,
-        PetService,
-    ],
-    exports: [
-        BattleLogicService,
-        PetService, // Export if needed in other modules
-    ],
+  imports: [TypeOrmModule.forFeature([Pet]), forwardRef(() => PaymentModule)],
+  controllers: [PetController],
+  providers: [BattleLogicService, PetService],
+  exports: [
+    BattleLogicService,
+    PetService, // Export if needed in other modules
+  ],
 })
-export class BattleArenaModule { }
+export class BattleArenaModule {}

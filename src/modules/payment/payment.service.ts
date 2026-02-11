@@ -16,7 +16,7 @@ export class PaymentService {
     private userRepository: Repository<User>,
     @Inject(forwardRef(() => PetService))
     private petService: PetService,
-  ) { }
+  ) {}
 
   async getStatusByMonth(month: string) {
     const users = await this.userRepository.find({
@@ -111,12 +111,20 @@ export class PaymentService {
     const savedPayment = await this.paymentRepository.save(payment);
 
     // 2. Logic Delta điểm kỹ năng (Chống gian lận nạp rồi rút)
-    const oldPoints = oldIsPaid ? Math.floor(oldAmount / BATTLE_ARENA_CONFIG.VND_PER_SKILL_POINT) : 0;
-    const newPoints = isPaid ? Math.floor(Number(savedPayment.amount) / BATTLE_ARENA_CONFIG.VND_PER_SKILL_POINT) : 0;
+    const oldPoints = oldIsPaid
+      ? Math.floor(oldAmount / BATTLE_ARENA_CONFIG.VND_PER_SKILL_POINT)
+      : 0;
+    const newPoints = isPaid
+      ? Math.floor(
+          Number(savedPayment.amount) / BATTLE_ARENA_CONFIG.VND_PER_SKILL_POINT,
+        )
+      : 0;
     const deltaPoints = newPoints - oldPoints;
 
     if (deltaPoints !== 0) {
-      console.log(`[PaymentService] Adjusting points: Delta ${deltaPoints} for User ${userId}`);
+      console.log(
+        `[PaymentService] Adjusting points: Delta ${deltaPoints} for User ${userId}`,
+      );
       await this.petService.addSkillPoints(String(userId), deltaPoints);
     }
 

@@ -31,7 +31,13 @@ export class User {
   @Column({ name: 'avatar_url', type: 'text', nullable: true })
   avatarUrl: string;
 
-  @Column({ name: 'balance', type: 'decimal', precision: 15, scale: 2, default: 0 })
+  @Column({
+    name: 'balance',
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    default: 0,
+  })
   balance: number;
 
   @Column({ name: 'password', length: 255, nullable: true, select: false })
