@@ -38,6 +38,9 @@ export class Pet {
   @Column({ default: 'rest' }) // 'rest' or 'battle'
   status: string;
 
+  @Column({ default: false })
+  isJoiningPool: boolean;
+
   @Column({ default: 0 })
   wins: number;
 

@@ -33,21 +33,46 @@ export class BattleLogicService {
   resolveRound(
     cmd1: BattleCommand,
     cmd2: BattleCommand,
+    p1Stats: { strength: number; defense: number; speed: number },
+    p2Stats: { strength: number; defense: number; speed: number },
   ): 'player1' | 'player2' | 'draw' {
-    if (cmd1 === cmd2) return 'draw';
-    if (
-      (cmd1 === BattleCommand.STRENGTH && cmd2 === BattleCommand.DEFENSE) ||
-      (cmd1 === BattleCommand.DEFENSE && cmd2 === BattleCommand.SPEED) ||
-      (cmd1 === BattleCommand.SPEED && cmd2 === BattleCommand.STRENGTH)
-    ) {
-      return 'player1';
+    // 1. Trường hợp ra chiêu khác nhau: Tính theo tương khắc Kéo-Búa-Bao
+    if (cmd1 !== cmd2) {
+      if (
+        (cmd1 === BattleCommand.STRENGTH && cmd2 === BattleCommand.DEFENSE) ||
+        (cmd1 === BattleCommand.DEFENSE && cmd2 === BattleCommand.SPEED) ||
+        (cmd1 === BattleCommand.SPEED && cmd2 === BattleCommand.STRENGTH)
+      ) {
+        return 'player1';
+      }
+      return 'player2';
     }
-    return 'player2';
+
+    // 2. Trường hợp ra chiêu giống nhau: So sánh chỉ số (Tie-breaker)
+    let stat1 = 0;
+    let stat2 = 0;
+
+    if (cmd1 === BattleCommand.STRENGTH) {
+      stat1 = p1Stats.strength;
+      stat2 = p2Stats.strength;
+    } else if (cmd1 === BattleCommand.DEFENSE) {
+      stat1 = p1Stats.defense;
+      stat2 = p2Stats.defense;
+    } else {
+      stat1 = p1Stats.speed;
+      stat2 = p2Stats.speed;
+    }
+
+    if (stat1 > stat2) return 'player1';
+    if (stat2 > stat1) return 'player2';
+    return 'draw';
   }
 
   simulateMatch(
     p1Moves: BattleCommand[],
     p2Moves: BattleCommand[],
+    p1Stats: { strength: number; defense: number; speed: number },
+    p2Stats: { strength: number; defense: number; speed: number },
     p1Punchlines: string[] = [],
     p2Punchlines: string[] = [],
   ): MatchResult {
@@ -56,7 +81,12 @@ export class BattleLogicService {
     let p2Score = 0;
 
     for (let i = 0; i < 3; i++) {
-      const winner = this.resolveRound(p1Moves[i], p2Moves[i]);
+      const winner = this.resolveRound(
+        p1Moves[i],
+        p2Moves[i],
+        p1Stats,
+        p2Stats,
+      );
       if (winner === 'player1') p1Score++;
       if (winner === 'player2') p2Score++;
 

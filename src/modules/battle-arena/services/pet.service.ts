@@ -16,6 +16,7 @@ import {
   BattleCommand,
   MatchResult,
 } from './battle-logic.service';
+import { MonsterService, Monster } from './monster.service';
 
 @Injectable()
 export class PetService {
@@ -25,9 +26,92 @@ export class PetService {
     @Inject(forwardRef(() => PaymentService))
     private paymentService: PaymentService,
     private battleLogicService: BattleLogicService,
+    private monsterService: MonsterService,
   ) {}
 
   private poolUpdateSubject = new Subject<void>();
+
+  // Use a map to cache monsters by tier: tierId -> Map<monsterId, Monster>
+  private monsterCache = new Map<number, Map<string, Monster>>();
+
+  getMonsterFarm(ownerId: string, tier: number = 1): Monster[] {
+    const monsters = this.monsterService.generateMonstersByTier(tier);
+
+    // Cache monsters for this tier
+    let tierCache = this.monsterCache.get(tier);
+    if (!tierCache) {
+      tierCache = new Map<string, Monster>();
+      this.monsterCache.set(tier, tierCache);
+    }
+
+    tierCache.clear();
+    monsters.forEach((m) => tierCache.set(m.id, m));
+
+    return monsters;
+  }
+
+  async attackMonster(
+    attackerId: string,
+    monsterId: string,
+    tier: number = 1,
+    customMoves?: string[],
+  ): Promise<{ attacker: Pet; monster: Monster; matchResult: MatchResult }> {
+    const attacker = await this.getPetByOwner(attackerId);
+    const tierCache = this.monsterCache.get(tier);
+    const monster = tierCache?.get(monsterId);
+
+    if (!attacker) throw new BadRequestException('Bạn chưa có Linh Thú.');
+    if (!monster)
+      throw new BadRequestException('Quái vật không tồn tại hoặc đã biến mất.');
+
+    const attackerMoves = (customMoves ||
+      attacker.battleMoves || [
+        BattleCommand.STRENGTH,
+        BattleCommand.DEFENSE,
+        BattleCommand.SPEED,
+      ]) as BattleCommand[];
+
+    const matchResult = this.battleLogicService.simulateMatch(
+      attackerMoves,
+      monster.battleMoves,
+      {
+        strength: attacker.strength,
+        defense: attacker.defense,
+        speed: attacker.speed,
+      },
+      {
+        strength: monster.strength,
+        defense: monster.defense,
+        speed: monster.speed,
+      },
+      attacker.punchlines,
+      monster.punchlines,
+    );
+
+    // Update Stats
+    if (matchResult.matchWinner === 'player1') {
+      attacker.wins += 1;
+      attacker.skillPoints += monster.isBoss ? 2 : 1; // Reward for winning (Boss gets 2, Normal gets 1)
+    } else if (matchResult.matchWinner === 'player2') {
+      attacker.losses += 1;
+      const stats = ['strength', 'defense', 'speed'];
+      const statToReduce = stats[Math.floor(Math.random() * stats.length)];
+      if (attacker[statToReduce] > 0) attacker[statToReduce] -= 1;
+    } else {
+      attacker.draws += 1;
+    }
+
+    await this.petRepository.save(attacker);
+
+    // Remove monster after attack so it can't be farmed repeatedly in that tier
+    tierCache?.delete(monsterId);
+
+    return {
+      attacker,
+      monster,
+      matchResult,
+    };
+  }
 
   getPoolUpdateListener(): Observable<void> {
     return this.poolUpdateSubject.asObservable();
@@ -48,128 +132,80 @@ export class PetService {
       Number(ownerId),
     );
 
-    const newPet = this.petRepository.create({
+    const pet = this.petRepository.create({
       ...createPetDto,
       ownerId,
-      strength: BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE,
-      defense: BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE,
-      speed: BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE,
-      skillPoints: initialPoints, // Start with points calculated from payments
+      skillPoints: initialPoints,
     });
-
-    return this.petRepository.save(newPet);
+    return this.petRepository.save(pet).then((newPet) => {
+      this.poolUpdateSubject.next();
+      return newPet;
+    });
   }
 
-  async upgradeStat(ownerId: string, updatePetDto: UpdatePetDto): Promise<Pet> {
+  async updatePet(
+    ownerId: string,
+    updatePetDto: UpdatePetDto,
+  ): Promise<Pet | null> {
     const pet = await this.getPetByOwner(ownerId);
-    if (!pet) {
-      throw new BadRequestException('Bạn chưa có Linh Thú.');
-    }
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
+
+    Object.assign(pet, updatePetDto);
+    const updated = await this.petRepository.save(pet);
+    this.poolUpdateSubject.next();
+    return updated;
+  }
+
+  async addSkillPoints(ownerId: string, amount: number): Promise<Pet> {
+    const pet = await this.getPetByOwner(ownerId);
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
+
+    pet.skillPoints += amount;
+    return this.petRepository.save(pet);
+  }
+
+  async upgradeStat(
+    ownerId: string,
+    stat: 'strength' | 'defense' | 'speed',
+  ): Promise<Pet> {
+    const pet = await this.getPetByOwner(ownerId);
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
 
     if (pet.skillPoints <= 0) {
-      throw new BadRequestException(
-        'Bạn không đủ điểm kỹ năng để nâng cấp (Cần đóng quỹ hoặc chiến thắng để có điểm).',
-      );
-    }
-
-    const stat = updatePetDto.statToUpgrade.toLowerCase();
-    if (!['strength', 'defense', 'speed'].includes(stat)) {
-      throw new BadRequestException(
-        'Chỉ số không hợp lệ (strength, defense, speed)',
-      );
-    }
-
-    // 1. Kiểm tra xem có đủ điều kiện lên cấp không (tất cả chỉ số >= giới hạn hiện tại)
-    let currentLimit = pet.level * BATTLE_ARENA_CONFIG.STAT_LIMIT_PER_LEVEL;
-    if (
-      pet.strength >= currentLimit &&
-      pet.defense >= currentLimit &&
-      pet.speed >= currentLimit
-    ) {
-      pet.level += 1;
-      currentLimit = pet.level * BATTLE_ARENA_CONFIG.STAT_LIMIT_PER_LEVEL; // Cập nhật giới hạn mới
-    }
-
-    // 2. Sau khi đã (có thể) lên cấp, kiểm tra lại giới hạn của chỉ số muốn nâng
-    if (pet[stat] >= currentLimit) {
-      throw new BadRequestException(
-        `Chỉ số ${stat} đã đạt giới hạn của Level ${pet.level} (${currentLimit}). Hãy nâng đều các chỉ số khác để lên cấp!`,
-      );
+      throw new BadRequestException('Bạn không đủ điểm kỹ năng.');
     }
 
     pet[stat] += 1;
     pet.skillPoints -= 1;
-
-    // 3. Kiểm tra lại lần nữa nếu việc nâng này giúp lên cấp ngay lập tức
-    if (
-      pet.strength >= currentLimit &&
-      pet.defense >= currentLimit &&
-      pet.speed >= currentLimit
-    ) {
-      pet.level += 1;
-    }
-
-    return this.petRepository.save(pet);
-  }
-
-  async repayDebt(ownerId: string, statToReduce: string): Promise<Pet> {
-    const pet = await this.getPetByOwner(ownerId);
-    if (!pet) throw new BadRequestException('Bạn chưa có Linh Thú.');
-    if (pet.skillPoints >= 0)
-      throw new BadRequestException('Bạn không nợ điểm kỹ năng.');
-
-    const stat = statToReduce.toLowerCase();
-    if (['strength', 'defense', 'speed'].includes(stat)) {
-      if (pet[stat] <= 0)
-        throw new BadRequestException('Chỉ số đã về 0, không thể giảm thêm.');
-      pet[stat] -= 1;
-      pet.skillPoints += 1;
-    } else {
-      throw new BadRequestException('Chỉ số không hợp lệ.');
-    }
-
-    return this.petRepository.save(pet);
-  }
-
-  async addSkillPoints(ownerId: string, points: number): Promise<void> {
-    console.log(`[PetService] Adding ${points} points to owner ${ownerId}`);
-    const pet = await this.getPetByOwner(ownerId);
-    if (pet) {
-      pet.skillPoints += points;
-      await this.petRepository.save(pet);
-    }
-  }
-
-  async renamePet(ownerId: string, name: string): Promise<Pet> {
-    const pet = await this.getPetByOwner(ownerId);
-    if (!pet) throw new BadRequestException('Bạn chưa có Linh Thú.');
-
-    pet.name = name;
-    return this.petRepository.save(pet);
+    const updated = await this.petRepository.save(pet);
+    this.poolUpdateSubject.next();
+    return updated;
   }
 
   async updateStatus(ownerId: string, status: string): Promise<Pet> {
     const pet = await this.getPetByOwner(ownerId);
-    if (!pet) throw new BadRequestException('Bạn chưa có Linh Thú.');
-
-    if (!['rest', 'battle'].includes(status)) {
-      throw new BadRequestException('Trạng thái không hợp lệ (rest, battle)');
-    }
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
 
     pet.status = status;
-    const savedPet = await this.petRepository.save(pet);
+    pet.isJoiningPool = status === 'battle';
+    const updated = await this.petRepository.save(pet);
     this.poolUpdateSubject.next();
-    return savedPet;
+    return updated;
   }
 
-  async updateBattleCry(ownerId: string, battleCry: string): Promise<Pet> {
+  async repayDebt(ownerId: string, stat: string): Promise<Pet> {
     const pet = await this.getPetByOwner(ownerId);
-    if (!pet) throw new BadRequestException('Bạn chưa có Linh Thú.');
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
 
-    pet.battleCry = battleCry;
-    const savedPet = await this.petRepository.save(pet);
+    if (pet[stat] <= BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE) {
+      throw new BadRequestException('Chỉ số đã ở mức tối thiểu.');
+    }
+
+    pet[stat] -= 1;
+    pet.skillPoints += 1;
+    const updated = await this.petRepository.save(pet);
     this.poolUpdateSubject.next();
-    return savedPet;
+    return updated;
   }
 
   async updatePunchlines(
@@ -178,102 +214,94 @@ export class PetService {
     battleMoves: string[],
   ): Promise<Pet> {
     const pet = await this.getPetByOwner(ownerId);
-    if (!pet) throw new BadRequestException('Bạn chưa có Linh Thú.');
-    if (punchlines.length !== 3 || battleMoves.length !== 3) {
-      throw new BadRequestException(
-        'Bạn phải setup đúng 3 câu punchline và 3 chiêu thức.',
-      );
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
+
+    if (punchlines.length !== 3) {
+      throw new BadRequestException('Bạn phải nhập đúng 3 câu khiêu khích.');
+    }
+
+    if (battleMoves.length !== 3) {
+      throw new BadRequestException('Bạn phải chọn đúng 3 chiêu thức.');
     }
 
     pet.punchlines = punchlines;
-    pet.battleMoves = battleMoves;
-    return this.petRepository.save(pet);
+    pet.battleMoves = battleMoves as BattleCommand[];
+    const updated = await this.petRepository.save(pet);
+    this.poolUpdateSubject.next();
+    return updated;
+  }
+
+  async updateBattleCry(ownerId: string, battleCry: string): Promise<Pet> {
+    const pet = await this.getPetByOwner(ownerId);
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
+
+    pet.battleCry = battleCry;
+    const updated = await this.petRepository.save(pet);
+    this.poolUpdateSubject.next();
+    return updated;
   }
 
   async resetStats(ownerId: string): Promise<Pet> {
     const pet = await this.getPetByOwner(ownerId);
-    if (!pet) throw new BadRequestException('Bạn chưa có Linh Thú.');
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
 
-    const pointsToReturn =
-      (pet.strength || 0) + (pet.defense || 0) + (pet.speed || 0);
-
+    const totalStats =
+      pet.strength +
+      pet.defense +
+      pet.speed -
+      3 * BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE;
+    pet.skillPoints += totalStats;
     pet.strength = BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE;
     pet.defense = BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE;
     pet.speed = BATTLE_ARENA_CONFIG.INITIAL_STAT_VALUE;
-    pet.level = 1;
-    pet.skillPoints += pointsToReturn;
 
-    return this.petRepository.save(pet);
+    const updated = await this.petRepository.save(pet);
+    this.poolUpdateSubject.next();
+    return updated;
   }
 
-  async getBattlePool(excludeOwnerId?: string): Promise<Pet[]> {
-    console.log(`Fetching battle pool, excluding: ${excludeOwnerId}`);
-    const query = this.petRepository
-      .createQueryBuilder('pet')
-      .where('pet.status = :status', { status: 'battle' });
-
-    if (excludeOwnerId) {
-      query.andWhere('pet.ownerId != :ownerId', { ownerId: excludeOwnerId });
-    }
-
-    const pets = await query
-      .orderBy('pet.level', 'DESC')
-      .addOrderBy('pet.strength', 'DESC')
-      .take(20)
-      .getMany();
-
-    console.log(`Found ${pets.length} pets in battle pool`);
-    return pets;
+  async getBattlePool(): Promise<Pet[]> {
+    return this.petRepository.find({
+      where: { isJoiningPool: true },
+      order: { updatedAt: 'DESC' },
+    });
   }
 
-  async getLeaderboard(type: 'wins' | 'power'): Promise<Pet[]> {
-    const query = this.petRepository.createQueryBuilder('pet');
-
-    if (type === 'wins') {
-      query.orderBy('pet.wins', 'DESC').addOrderBy('pet.level', 'DESC');
+  async getLeaderboard(sortBy: 'wins' | 'power' = 'power'): Promise<Pet[]> {
+    if (sortBy === 'wins') {
+      return this.petRepository.find({
+        order: { wins: 'DESC' },
+        take: 50,
+      });
     } else {
-      // Power = level + sum of stats
-      query
-        .addSelect(
-          '(pet.level * 100 + pet.strength + pet.defense + pet.speed)',
-          'total_power',
+      // Sort by total stats (power)
+      const pets = await this.petRepository.find();
+      return pets
+        .sort(
+          (a, b) =>
+            b.strength +
+            b.defense +
+            b.speed -
+            (a.strength + a.defense + a.speed),
         )
-        .orderBy('total_power', 'DESC');
+        .slice(0, 50);
     }
-
-    return query.take(10).getMany();
   }
 
   async attack(
     attackerId: string,
-    defenderPetId: string,
+    defenderId: string,
     customMoves?: string[],
   ): Promise<{ attacker: Pet; defender: Pet; matchResult: MatchResult }> {
     const attacker = await this.getPetByOwner(attackerId);
     const defender = await this.petRepository.findOne({
-      where: { id: defenderPetId },
+      where: { id: defenderId },
     });
 
-    if (!attacker || !attacker.punchlines || !attacker.battleMoves) {
-      throw new BadRequestException(
-        'Bạn chưa setup kỹ năng chiến đấu (Punchlines & Moves).',
-      );
-    }
+    if (!attacker) throw new BadRequestException('Bạn chưa có Linh Thú.');
     if (!defender) throw new BadRequestException('Đối thủ không tồn tại.');
-
-    // Use defender's preset moves/punchlines or fallback
-    // Use defender's preset moves/punchlines or fallback
-    const defenderMoves = (defender.battleMoves || [
-      BattleCommand.STRENGTH,
-      BattleCommand.DEFENSE,
-      BattleCommand.SPEED,
-    ]) as BattleCommand[];
-
-    const defenderPunchlines = defender.punchlines || [
-      'Hãy xem đây!',
-      'Đừng hòng!',
-      'Kết thúc rồi!',
-    ];
+    if (attacker.id === defender.id)
+      throw new BadRequestException('Không thể tự tấn công chính mình.');
 
     const attackerMoves = (customMoves ||
       attacker.battleMoves || [
@@ -282,20 +310,35 @@ export class PetService {
         BattleCommand.SPEED,
       ]) as BattleCommand[];
 
+    const defenderMoves = (defender.battleMoves || [
+      BattleCommand.STRENGTH,
+      BattleCommand.DEFENSE,
+      BattleCommand.SPEED,
+    ]) as BattleCommand[];
+
     const matchResult = this.battleLogicService.simulateMatch(
       attackerMoves,
       defenderMoves,
+      {
+        strength: attacker.strength,
+        defense: attacker.defense,
+        speed: attacker.speed,
+      },
+      {
+        strength: defender.strength,
+        defense: defender.defense,
+        speed: defender.speed,
+      },
       attacker.punchlines,
-      defenderPunchlines,
+      defender.punchlines,
     );
 
     // Update Stats
     if (matchResult.matchWinner === 'player1') {
       attacker.wins += 1;
-      attacker.skillPoints += 1;
       defender.losses += 1;
-
-      // Penalty for loser: reduce 1 random stat
+      attacker.skillPoints += 1;
+      // Reduce random stat of defender
       const stats = ['strength', 'defense', 'speed'];
       const statToReduce = stats[Math.floor(Math.random() * stats.length)];
       if (defender[statToReduce] > 0) defender[statToReduce] -= 1;
@@ -303,7 +346,7 @@ export class PetService {
       attacker.losses += 1;
       defender.wins += 1;
       defender.skillPoints += 1;
-
+      // Reduce random stat of attacker
       const stats = ['strength', 'defense', 'speed'];
       const statToReduce = stats[Math.floor(Math.random() * stats.length)];
       if (attacker[statToReduce] > 0) attacker[statToReduce] -= 1;
@@ -312,15 +355,22 @@ export class PetService {
       defender.draws += 1;
     }
 
-    await this.petRepository.save(attacker);
-    await this.petRepository.save(defender);
-
-    this.poolUpdateSubject.next(); // Update pools
+    await this.petRepository.save([attacker, defender]);
+    this.poolUpdateSubject.next();
 
     return {
       attacker,
       defender,
       matchResult,
     };
+  }
+
+  async renamePet(ownerId: string, name: string): Promise<Pet> {
+    const pet = await this.getPetByOwner(ownerId);
+    if (!pet) throw new BadRequestException('Linh Thú không tồn tại.');
+    pet.name = name;
+    const updated = await this.petRepository.save(pet);
+    this.poolUpdateSubject.next();
+    return updated;
   }
 }

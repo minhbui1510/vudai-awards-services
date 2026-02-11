@@ -48,9 +48,8 @@ export class PetController {
 
   @Get('battle-pool')
   @UseGuards(AuthGuard('jwt'))
-  async getBattlePool(@Req() req: RequestWithUser) {
-    const userId = req.user?.userId;
-    return this.petService.getBattlePool(userId);
+  async getBattlePool() {
+    return this.petService.getBattlePool();
   }
 
   @Get('leaderboard')
@@ -85,7 +84,7 @@ export class PetController {
     @Body() updatePetDto: UpdatePetDto,
   ) {
     const userId = req.user.userId;
-    return this.petService.upgradeStat(userId, updatePetDto);
+    return this.petService.upgradeStat(userId, updatePetDto.statToUpgrade);
   }
 
   @Put('repay-debt')
@@ -161,5 +160,24 @@ export class PetController {
   ) {
     const userId = req.user.userId;
     return this.petService.attack(userId, targetPetId, moves);
+  }
+
+  @Get('monster-farm')
+  @UseGuards(AuthGuard('jwt'))
+  getMonsterFarm(@Req() req: RequestWithUser, @Query('tier') tier?: string) {
+    const userId = req.user.userId;
+    return this.petService.getMonsterFarm(userId, tier ? parseInt(tier) : 1);
+  }
+
+  @Post('attack-monster/:monsterId')
+  @UseGuards(AuthGuard('jwt'))
+  async attackMonster(
+    @Req() req: RequestWithUser,
+    @Param('monsterId') monsterId: string,
+    @Body('moves') moves?: string[],
+    @Body('tier') tier?: number,
+  ) {
+    const userId = req.user.userId;
+    return this.petService.attackMonster(userId, monsterId, tier, moves);
   }
 }

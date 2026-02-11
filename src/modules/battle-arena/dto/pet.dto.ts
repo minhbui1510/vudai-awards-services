@@ -16,7 +16,7 @@ export class CreatePetDto {
 export class UpdatePetDto {
   @ApiProperty({ description: 'Stat to upgrade: strength, defense, speed' })
   @IsString()
-  statToUpgrade: string;
+  statToUpgrade: 'strength' | 'defense' | 'speed';
 }
 export class RenamePetDto {
   @ApiProperty()
