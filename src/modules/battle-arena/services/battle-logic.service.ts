@@ -12,47 +12,71 @@ export enum BattleResultType {
     DRAW = 'DRAW',
 }
 
-export interface BattleResult {
+export interface RoundResult {
+    round: number;
+    player1Move: BattleCommand;
+    player2Move: BattleCommand;
     winner: 'player1' | 'player2' | 'draw';
-    message: string;
+    player1Punchline?: string;
+    player2Punchline?: string;
+}
+
+export interface MatchResult {
+    rounds: RoundResult[];
+    matchWinner: 'player1' | 'player2' | 'draw';
+    player1Score: number;
+    player2Score: number;
 }
 
 @Injectable()
 export class BattleLogicService {
 
-    /**
-     * Determines the winner based on two commands.
-     * Logic:
-     * - STRENGTH beats DEFENSE
-     * - DEFENSE beats SPEED
-     * - SPEED beats STRENGTH
-     */
-    resolveBattle(cmd1: BattleCommand, cmd2: BattleCommand): BattleResult {
-        if (cmd1 === cmd2) {
-            return { winner: 'draw', message: 'Hòa! Hai bên cùng ra chiêu giống nhau.' };
-        }
-
+    resolveRound(cmd1: BattleCommand, cmd2: BattleCommand): 'player1' | 'player2' | 'draw' {
+        if (cmd1 === cmd2) return 'draw';
         if (
             (cmd1 === BattleCommand.STRENGTH && cmd2 === BattleCommand.DEFENSE) ||
             (cmd1 === BattleCommand.DEFENSE && cmd2 === BattleCommand.SPEED) ||
             (cmd1 === BattleCommand.SPEED && cmd2 === BattleCommand.STRENGTH)
         ) {
-            return { winner: 'player1', message: 'Người chơi 1 thắng!' };
+            return 'player1';
         }
-
-        return { winner: 'player2', message: 'Người chơi 2 thắng!' };
+        return 'player2';
     }
 
-    /**
-     * Calculates stat changes based on battle result.
-     * This logic will be used by the main service to update Pet entities.
-     */
-    calculateRewards(winnerId: string, loserId: string): { winnerReward: any, loserPenalty: any } {
-        // Logic will be handled in the main service updating the entity, 
-        // but verify generic rewards here.
+    simulateMatch(
+        p1Moves: BattleCommand[],
+        p2Moves: BattleCommand[],
+        p1Punchlines: string[] = [],
+        p2Punchlines: string[] = []
+    ): MatchResult {
+        const rounds: RoundResult[] = [];
+        let p1Score = 0;
+        let p2Score = 0;
+
+        for (let i = 0; i < 3; i++) {
+            const winner = this.resolveRound(p1Moves[i], p2Moves[i]);
+            if (winner === 'player1') p1Score++;
+            if (winner === 'player2') p2Score++;
+
+            rounds.push({
+                round: i + 1,
+                player1Move: p1Moves[i],
+                player2Move: p2Moves[i],
+                winner,
+                player1Punchline: p1Punchlines[i],
+                player2Punchline: p2Punchlines[i]
+            });
+        }
+
+        let matchWinner: 'player1' | 'player2' | 'draw' = 'draw';
+        if (p1Score > p2Score) matchWinner = 'player1';
+        else if (p2Score > p1Score) matchWinner = 'player2';
+
         return {
-            winnerReward: { skillPoints: 1 },
-            loserPenalty: { statReduction: 1 }
+            rounds,
+            matchWinner,
+            player1Score: p1Score,
+            player2Score: p2Score
         };
     }
 }

@@ -32,3 +32,16 @@ export class UpdateStatusDto {
     @IsNotEmpty()
     status: string;
 }
+
+export class UpdateBattleCryDto {
+    @ApiProperty()
+    @IsString()
+    @IsNotEmpty()
+    @MaxLength(100)
+    battleCry: string;
+}
+
+export class UpdatePunchlinesDto {
+    punchlines: string[];
+    battleMoves: string[];
+}
