@@ -11,7 +11,6 @@ import { PaymentModule } from './modules/payment/payment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { TictactoeModule } from './modules/tictactoe/tictactoe.module';
-import { HoroscopeModule } from './modules/horoscope/horoscope.module';
 import { BattleArenaModule } from './modules/battle-arena/battle-arena.module';
 
 import { ScheduleModule } from '@nestjs/schedule';
@@ -28,7 +27,6 @@ import { ScheduleModule } from '@nestjs/schedule';
     AuthModule,
     DashboardModule,
     TictactoeModule,
-    HoroscopeModule,
     BattleArenaModule,
 
     ScheduleModule.forRoot(),
