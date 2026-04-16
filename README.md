@@ -1,98 +1,169 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# ⚙️ Vũ Đại Awards — Backend Service
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+RESTful API & WebSocket backend for the [Vũ Đại Awards](https://gitlab.com/vu-dai1/vu-dai-awards) platform. Built with **NestJS 11**, **TypeORM**, **PostgreSQL**, and **Socket.IO**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## ✨ Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+| Module | Description |
+|--------|-------------|
+| 🔐 **Auth** | JWT + Passport authentication with bcrypt password hashing |
+| 🗳️ **Voting** | Award nomination and vote management |
+| 🏆 **Awards** | Award category CRUD operations |
+| 📊 **Dashboard** | Aggregated statistics and analytics |
+| 💰 **Payment** | Payment tracking and management |
+| 📈 **Performance** | Team KPI and performance scoring |
+| 🔮 **Horoscope** | Vietnamese astrology (Tử Vi) API |
+| 🎮 **Battle Arena** | Real-time multiplayer game logic |
+| ♟️ **Tic-Tac-Toe** | WebSocket-based multiplayer game |
+| 🤖 **Telegram Bot** | Telegram notifications via Telegraf |
+| 👥 **Users** | User profile management |
 
-## Project setup
+---
 
-```bash
-$ yarn install
+## 🛠️ Tech Stack
+
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![TypeORM](https://img.shields.io/badge/TypeORM-0.3-FE0803?logo=typeorm&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-4-010101?logo=socketdotio&logoColor=white)
+
+- **Framework**: NestJS 11 (Express adapter)
+- **Language**: TypeScript 5
+- **Database**: PostgreSQL + TypeORM
+- **Auth**: Passport.js + JWT + bcrypt
+- **Real-time**: Socket.IO (WebSocket gateway)
+- **Validation**: class-validator + class-transformer
+- **API Docs**: Swagger (@nestjs/swagger)
+- **Bot**: Telegraf (Telegram Bot API)
+- **Scheduler**: @nestjs/schedule (cron jobs)
+- **Testing**: Jest + Supertest
+- **Deployment**: Docker + Docker Compose
+
+---
+
+## 📁 Project Structure
+
+```
+vudai-awards-services/
+├── src/
+│   ├── common/
+│   │   ├── decorators/         # Custom decorators
+│   │   └── guards/             # Auth guards (JWT)
+│   ├── database/
+│   │   └── database.module.ts  # TypeORM database config
+│   ├── entities/               # TypeORM entities
+│   │   ├── award.entity.ts
+│   │   ├── payment.entity.ts
+│   │   ├── performance.entity.ts
+│   │   ├── user.entity.ts
+│   │   ├── user-performance.entity.ts
+│   │   └── vote.entity.ts
+│   ├── modules/                # Feature modules
+│   │   ├── auth/               # Authentication (JWT + Passport)
+│   │   ├── awards/             # Award management
+│   │   ├── battle-arena/       # Multiplayer arena
+│   │   ├── dashboard/          # Analytics dashboard
+│   │   ├── payment/            # Payment tracking
+│   │   ├── performance/        # KPI management
+│   │   ├── telegram/           # Telegram bot integration
+│   │   ├── tictactoe/          # TicTacToe WebSocket game
+│   │   ├── user/               # User management
+│   │   └── vote/               # Voting system
+│   ├── utils/                  # Helper utilities
+│   ├── app.module.ts           # Root module
+│   └── main.ts                 # Application entry point
+├── test/                       # E2E tests
+├── Dockerfile                  # Production Docker image
+├── docker-compose.yml          # Docker orchestration
+└── .gitlab-ci.yml              # GitLab CI/CD pipeline
 ```
 
-## Compile and run the project
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- PostgreSQL 14+
+- Yarn or npm
+
+### Installation
 
 ```bash
-# development
-$ yarn run start
+# Clone the repository
+git clone https://gitlab.com/vu-dai1/vudai-awards-services.git
+cd vudai-awards-services
 
-# watch mode
-$ yarn run start:dev
+# Install dependencies
+yarn install
 
-# production mode
-$ yarn run start:prod
+# Create environment file
+cp .env.example .env
+# Edit .env with your database credentials
+
+# Start development server
+yarn start:dev
 ```
 
-## Run tests
+### Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=your_db_user
+DB_PASSWORD=your_db_password
+DB_DATABASE=vu-dai-database
+PORT=3002
+JWT_SECRET=your_jwt_secret
+JWT_EXPIRES_IN=7d
+```
+
+---
+
+## 🐳 Docker Deployment
 
 ```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
+# Build and run with Docker Compose
+docker-compose up -d --build
 ```
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## 📜 Scripts
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Command | Description |
+|---------|-------------|
+| `yarn start:dev` | Start in watch mode |
+| `yarn start:prod` | Start production server |
+| `yarn build` | Build for production |
+| `yarn lint` | Run ESLint with auto-fix |
+| `yarn test` | Run unit tests |
+| `yarn test:e2e` | Run E2E tests |
+| `yarn test:cov` | Generate test coverage |
 
-```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
+---
+
+## 📡 API Documentation
+
+Swagger documentation is available at `/api` when the server is running:
+
+```
+http://localhost:3002/api
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Resources
+## 🔗 Related
 
-Check out a few resources that may come in handy when working with NestJS:
+- **Frontend App**: [vu-dai-awards](https://gitlab.com/vu-dai1/vu-dai-awards)
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+---
 
-## Support
+## 📄 License
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Private project. All rights reserved.
